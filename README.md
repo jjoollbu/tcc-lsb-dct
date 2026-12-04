@@ -1,0 +1,84 @@
+# LSB × DCT: ocultação de dados sintéticos em imagens
+
+Código e dados do TCC "Análise experimental de técnicas esteganográficas baseadas em LSB e DCT
+aplicadas à ocultação de dados sintéticos em imagens digitais" (UNIFACS, 2026).
+
+Duas técnicas escondem o mesmo artefato simulado e inerte (bytes pseudoaleatórios, sem código
+executável) nas mesmas imagens da BOSSBase 1.01:
+
+- **LSB** no domínio espacial, com a estego gravada em PNG;
+- **DCT** (regra Jsteg na banda de média frequência) em JPEG com qualidade 95.
+
+A carga é uma **fração da capacidade de cada técnica**, calculada imagem por imagem: 3%, 20% e
+100%. As técnicas são comparadas em custo (tempo, CPU e memória), qualidade (PSNR, SSIM e MSE),
+recuperação (SHA-256 e taxa de erro de bits) e detecção pelo ataque qui-quadrado de Westfeld e
+Pfitzmann.
+
+## Resultados
+
+_Preenchido depois da coleta._ As tabelas completas ficam em `results/experimento/tabelas/` e as
+figuras em `results/experimento/figuras/`.
+
+## Como reproduzir
+
+Requer **Python 3.12**.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m pytest -q                # não precisa de imagens
+```
+
+As imagens não vão para o Git. Coloque as capas em `dataset/capas/png/` e
+`dataset/capas/jpeg/` (ou gere-as a partir da BOSSBase, abaixo). A coleta confere o SHA-256 de
+cada capa contra o `dataset/manifest.csv` antes de começar.
+
+```bash
+python run.py piloto               # 9 imagens, para conferir o fluxo e estimar a duração
+python run.py experimento          # 90 imagens × 2 técnicas × 3 taxas = 540 combinações
+python run.py analise experimento  # refaz só tabelas e figuras a partir dos CSV
+```
+
+Cada modo grava em `results/<modo>/`: `ambiente.json`, `ordem_execucao.csv`, `limpas.csv`,
+`resultados.csv`, `tempos.csv`, `tabelas/` e `figuras/`. A coleta recusa rodar com alterações sem
+commit em `src/`, `config.toml` ou `run.py`, grava o commit em cada linha e retoma de onde parou
+se for interrompida.
+
+Também roda em contêiner: `docker compose up -d --build` e `docker exec -it tcc_runner bash`.
+
+### Gerar as capas a partir da BOSSBase
+
+Com os 10.000 arquivos `.pgm` da BOSSBase 1.01 em `dataset/imagens/`:
+
+```bash
+python scripts/selecionar_imagens.py   # sorteio; o selecao.csv deve sair idêntico ao versionado
+python scripts/preparar_capas.py       # capas PNG e JPEG + manifest.csv
+```
+
+## Parâmetros
+
+Todos ficam em `config.toml`, com a seção do TCC que justifica cada um. Resumo:
+
+| Parâmetro | Valor |
+|---|---|
+| Semente mestra | 2026 |
+| Taxas (fração da capacidade) | 3%, 20%, 100% |
+| Bytes inseridos | piso(fração × capacidade em bits / 8) |
+| Payload | primeiros n bytes de um fluxo PCG64 de 32.768 bytes (SHA-256 `c52e2e46…221f91`) |
+| JPEG | qualidade 95, estego gravada sem recompressão |
+| Detector | qui-quadrado, janelas de 1% a 100% da sequência elegível, detectado se p_max ≥ 0,95 |
+| Tempo e CPU | `perf_counter` e `process_time`, 35 blocos de 100 chamadas, 5 de aquecimento |
+| Memória | pico do `tracemalloc` (Python) e pico físico do processo em subprocesso novo (`psutil` + SO) |
+
+## Estrutura
+
+```
+config.toml        parâmetros do experimento
+run.py             ponto de entrada
+src/               técnicas, métricas, detector, coleta e análise
+scripts/           sorteio das imagens e preparo das capas (rodam uma vez)
+tests/             ida e volta, alteração mínima, capacidade, payload, detector, memória
+dataset/           manifesto e sorteio (as imagens ficam fora do Git)
+results/           saídas da coleta e da análise
+```

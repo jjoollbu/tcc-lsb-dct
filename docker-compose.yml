@@ -1,0 +1,8 @@
+services:
+  tcc:
+    build: .
+    container_name: tcc_runner
+    volumes:
+      - .:/app
+    tty: true
+    stdin_open: true

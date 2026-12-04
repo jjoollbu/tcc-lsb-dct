@@ -1,0 +1,9 @@
+# Imagens ficam fora do Git (BOSSBase e capas derivadas)
+dataset/imagens/
+dataset/capas/
+results/*/estego/
+
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
