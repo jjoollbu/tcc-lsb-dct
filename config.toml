@@ -28,12 +28,6 @@ memoria_execucoes = 3             # execuções separadas para tracemalloc e par
 [piloto]
 imagens_por_categoria = 3         # 3 categorias de textura → 9 imagens
 
-[analise]
-# Wilcoxon pareado só nas métricas em que a hipótese afirma uma direção.
-# Nomes válidos: tempo_esconder, tempo_extrair, cpu_esconder, cpu_extrair,
-# mem_py_esconder, mem_proc_esconder, psnr, ssim, mse. Vazio = nenhum teste.
-wilcoxon = []
-
 [caminhos]
 manifesto = "dataset/manifest.csv"
 capas_png = "dataset/capas/png"
