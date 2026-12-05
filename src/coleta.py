@@ -18,7 +18,7 @@ from PIL import Image
 from config import RAIZ
 from custo import medir_memoria_processo, medir_memoria_python, medir_tempo
 from dct import ac_nao_nulos, capacidade_dct, esconder_dct, extrair_dct, sequencia_dct
-from lsb import capacidade_lsb, esconder_lsb, extrair_lsb, sequencia_lsb
+from lsb import capacidade_lsb, esconder_lsb, extrair_lsb
 from payload import gerar_fluxo, n_bytes, recortar, sha256
 from qualidade import qualidade
 from quiquadrado import p_max, p_valor_janela_integral
@@ -88,7 +88,7 @@ def _uma_combinacao(cfg, c, fluxo, commit, pasta_estego):
         lida = np.array(Image.open(arq))
         recuperado = extrair_lsb(lida, n)
         q = qualidade(capa, lida)
-        seq = sequencia_lsb(lida)
+        p_janelas = p_integral = None     # o LSB é avaliado só pela SPA
         carga_spa = spa_carga(lida)
     else:
         arq = pasta_estego / f"{chave}.jpg"
@@ -98,7 +98,9 @@ def _uma_combinacao(cfg, c, fluxo, commit, pasta_estego):
         q = qualidade(jpeglib.read_spatial(str(caminho)).spatial[..., 0],   # JPEG × JPEG decodificados
                       jpeglib.read_spatial(str(arq)).spatial[..., 0])
         seq = sequencia_dct(lida)
-        carga_spa = None                   # a SPA só se aplica ao domínio espacial (LSB)
+        p_janelas = p_max(seq, cfg["detector"]["passos_janela"])
+        p_integral = p_valor_janela_integral(seq)
+        carga_spa = None                   # a DCT é avaliada só pelo qui-quadrado
 
     semente = cfg["semente"]
     p_esc = medir_memoria_processo(c.tecnica, "esconder", caminho, n, semente, cc["memoria_execucoes"])
@@ -118,8 +120,8 @@ def _uma_combinacao(cfg, c, fluxo, commit, pasta_estego):
         "sha256_estego": sha256(arq.read_bytes()),
         "bytes_capa": caminho.stat().st_size, "bytes_estego": arq.stat().st_size,
         **q,
-        "p_max": p_max(seq, cfg["detector"]["passos_janela"]),
-        "p_valor_janela_integral": p_valor_janela_integral(seq),
+        "p_max": p_janelas,
+        "p_valor_janela_integral": p_integral,
         "spa_carga": carga_spa,
         "recuperado_exato": recuperado == pl,
         "ber": float((bits_rec != bits_pl).mean()) if n else 0.0,
@@ -148,6 +150,12 @@ def conferir_capas(cfg, modo):
         raise SystemExit("Capas não conferem com o manifesto:\n  " + "\n  ".join(erros[:10]))
 
 
+def _score_texto(linha):
+    if linha["tecnica"] == "lsb":
+        return f"spa={linha['spa_carga']:.4f}"
+    return f"p_max={linha['p_max']:.3f}"
+
+
 def coletar(cfg, modo, exigir_limpo=True):
     commit = commit_atual(exigir_limpo)
     conferir_capas(cfg, modo)
@@ -174,4 +182,4 @@ def coletar(cfg, modo, exigir_limpo=True):
         pd.DataFrame(tempos).to_csv(arq_tempo, mode="a", header=not arq_tempo.exists(),
                                     index=False, lineterminator="\n")
         print(f"[{k}/{total}] {c.tecnica} {c.taxa:5s} {c.id:>5s}  n={linha['n_bytes']:>6d} B  "
-              f"p_max={linha['p_max']:.3f}  rec={linha['recuperado_exato']}", flush=True)
+              f"{_score_texto(linha)}  rec={linha['recuperado_exato']}", flush=True)

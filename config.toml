@@ -5,9 +5,9 @@ semente = 2026                    # Seção 3.4: semente mestra de todos os sort
 
 # Seção 3.4.2: fração da capacidade de cada técnica, calculada imagem por imagem.
 # Bytes inseridos = piso(fração × capacidade_em_bits / 8). A menor taxa não fica abaixo
-# da menor janela do detector (1 / passos_janela).
+# da menor janela do qui-quadrado (1 / passos_janela).
 [taxas]
-t01 = 0.01    # amostra inicial de Westfeld e Pfitzmann (1999); igual à menor janela do detector
+t01 = 0.01    # amostra inicial de Westfeld e Pfitzmann (1999); igual à menor janela do qui-quadrado
 t05 = 0.05    # testada pela SPA (Dumitrescu; Wu; Wang, 2003); exemplo da RS (Fridrich; Goljan; Du, 2001)
 t20 = 0.20    # maior carga testada pela SPA; exemplo da RS
 t100 = 1.00   # capacidade inteira; controle positivo do detector
@@ -15,13 +15,10 @@ t100 = 1.00   # capacidade inteira; controle positivo do detector
 [dct]
 qualidade_jpeg = 95               # Seção 3.3.2: QF das capas JPEG
 
-[detector]                        # Seção 3.5.3: qui-quadrado de Westfeld e Pfitzmann
-limiar = 0.95                     # detectado se p_max >= limiar
-passos_janela = 100               # janelas acumuladas de 1% a 100% da sequência elegível
-
-[deteccao]                        # Seção 3.5.3: detector usado na análise do LSB
-lsb = "quiquadrado"               # ou "spa"; definido no piloto, antes do experimento
-limiar_spa = 0.018                # Dumitrescu; Wu; Wang (2003)
+[detector]                        # Seção 3.5.3: LSB pela SPA; DCT pelo qui-quadrado
+limiar = 0.95                     # qui-quadrado (DCT): detectado se p_max >= limiar
+passos_janela = 100               # qui-quadrado (DCT): janelas acumuladas de 1% a 100% da sequência elegível
+limiar_spa = 0.018                # SPA (LSB): detectado se a carga estimada > limiar (Dumitrescu; Wu; Wang, 2003)
 
 [custo]                           # Seção 3.5.1
 repeticoes = 35                   # blocos cronometrados por operação

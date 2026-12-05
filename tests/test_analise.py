@@ -9,9 +9,7 @@ from analise import (auc, curva_deteccao, figura_curva, gerar_tabelas, razao, re
                      tabelas_por_textura)
 
 CFG = {"taxas": {"t01": 0.01, "t05": 0.05, "t20": 0.20, "t100": 1.00},
-       "detector": {"limiar": 0.95, "passos_janela": 100},
-       "deteccao": {"lsb": "quiquadrado", "limiar_spa": 0.018}}
-CFG_SPA = {**CFG, "deteccao": {"lsb": "spa", "limiar_spa": 0.018}}
+       "detector": {"limiar": 0.95, "passos_janela": 100, "limiar_spa": 0.018}}
 METRICAS = [*analise.METRICAS_CUSTO, *analise.METRICAS_QUALIDADE]
 
 
@@ -23,13 +21,16 @@ def _sinteticos(n_por_categoria=3, semente=0):
     res, tempos, limpas = [], [], []
     for i, cat in ids:
         for tec in analise.TECNICAS:
+            lsb = tec == "lsb"
             limpas.append({"id": i, "categoria": cat, "tecnica": tec,
-                           "p_max": rng.uniform(0, 0.5), "p_valor_janela_integral": rng.uniform(0, 0.5),
-                           "spa_carga": rng.uniform(-0.01, 0.03) if tec == "lsb" else np.nan})
+                           "p_max": np.nan if lsb else rng.uniform(0, 0.5),
+                           "p_valor_janela_integral": np.nan if lsb else rng.uniform(0, 0.5),
+                           "spa_carga": rng.uniform(-0.01, 0.03) if lsb else np.nan})
             for taxa, fr in CFG["taxas"].items():
                 linha = {"tecnica": tec, "taxa": taxa, "id": i, "categoria": cat, "fracao": fr,
-                         "p_max": rng.uniform(0.3, 1), "p_valor_janela_integral": rng.uniform(0, 1),
-                         "spa_carga": rng.uniform(0, 2 * fr) if tec == "lsb" else np.nan,
+                         "p_max": np.nan if lsb else rng.uniform(0.3, 1),
+                         "p_valor_janela_integral": np.nan if lsb else rng.uniform(0, 1),
+                         "spa_carga": rng.uniform(0, 2 * fr) if lsb else np.nan,
                          "capacidade_bits": 1000, "n_bytes": 10, "bpp": 0.1, "bpnzac": np.nan,
                          "recuperado_exato": True, "ber": 0.0}
                 linha.update({m: rng.uniform(1, 10) for m in METRICAS})
@@ -54,9 +55,10 @@ def test_auc_casos_limite():
 
 def test_auc_usa_negativos_do_formato_certo_e_os_mesmos_em_todas_as_taxas():
     res, _, limpas = _sinteticos()
-    res["p_max"] = 0.5
+    res.loc[res.tecnica == "lsb", "spa_carga"] = 0.5
+    res.loc[res.tecnica == "dct", "p_max"] = 0.5
     # PNG limpas abaixo das estego e JPEG limpas acima: só o formato certo dá 1 para LSB e 0 para DCT
-    limpas.loc[limpas.tecnica == "lsb", "p_max"] = 0.1
+    limpas.loc[limpas.tecnica == "lsb", "spa_carga"] = 0.1
     limpas.loc[limpas.tecnica == "dct", "p_max"] = 0.9
     t = tabela_auc(res, limpas, CFG)
     assert (t[t["Técnica"] == analise.ROTULO["lsb"]]["AUC"] == 1.0).all()
@@ -68,22 +70,22 @@ def test_auc_usa_negativos_do_formato_certo_e_os_mesmos_em_todas_as_taxas():
 
 def test_auc_exclui_e_conta_nan():
     res, _, limpas = _sinteticos()
-    res.loc[(res.tecnica == "lsb") & (res.taxa == "t01"), "p_max"] = [np.nan] + [1.0] * 8
-    limpas.loc[limpas.index[limpas.tecnica == "lsb"][0], "p_max"] = np.nan
+    res.loc[(res.tecnica == "lsb") & (res.taxa == "t01"), "spa_carga"] = [np.nan] + [1.0] * 8
+    limpas.loc[limpas.index[limpas.tecnica == "lsb"][0], "spa_carga"] = np.nan
     t = tabela_auc(res, limpas, CFG).set_index(["Técnica", "Taxa"])
     lsb = analise.ROTULO["lsb"]
     assert t.loc[(lsb, "1%"), "NaN excluídos"] == 2               # uma estego e uma limpa
     assert t.loc[(lsb, "1%"), "AUC"] == 1.0                       # o NaN não entra como empate
     assert t.loc[(lsb, "5%"), "NaN excluídos"] == 1               # a mesma limpa, em todas as taxas
-    assert (t["NaN excluídos (p janela integral)"] == 0).all()
+    assert (t["NaN excluídos"].loc[analise.ROTULO["dct"]] == 0).all()
 
 
 # --- detecção e figura -----------------------------------------------------
 
 def test_deteccao_traz_falsos_positivos_do_mesmo_formato():
     res, _, limpas = _sinteticos()
-    limpas["p_max"] = 0.0
-    limpas.loc[limpas.tecnica == "lsb", "p_max"] = 0.99      # todas as PNG limpas acusadas
+    limpas.loc[limpas.tecnica == "dct", "p_max"] = 0.0
+    limpas.loc[limpas.tecnica == "lsb", "spa_carga"] = 0.5    # todas as PNG limpas acusadas pela SPA
     t = tabela_deteccao(res, limpas, CFG)
     n = int((limpas.tecnica == "lsb").sum())
     lsb, dct = t[t["Técnica"] == analise.ROTULO["lsb"]], t[t["Técnica"] == analise.ROTULO["dct"]]
@@ -172,58 +174,57 @@ def test_analise_completa_sem_wilcoxon(tmp_path):
     limpas.to_csv(base / "limpas.csv", index=False)
     analise.analisar({**CFG, "caminhos": {"resultados": tmp_path}}, "piloto")
     tabelas = {f.stem for f in (base / "tabelas").glob("*.csv")}
-    assert tabelas == {"carga", "custo", "qualidade", "recuperacao", "deteccao", "auc", "pares", "cv_tempo",
-                       "diagnostico_spa"}
+    assert tabelas == {"carga", "custo", "qualidade", "recuperacao", "deteccao", "auc", "pares", "cv_tempo"}
     assert {f.stem for f in (base / "tabelas" / "por_textura").glob("*.csv")} == tabelas
     assert {f.name for f in (base / "figuras").iterdir()} == {"psnr.png", "deteccao_curva.png"}
     assert not any("wilcoxon" in f.name.lower() for f in base.rglob("*"))
-    # trocar o detector do LSB e refazer a análise não deixa o diagnóstico antigo para trás
-    analise.analisar({**CFG_SPA, "caminhos": {"resultados": tmp_path}}, "piloto")
-    assert not list((base / "tabelas").rglob("diagnostico_spa.*"))
+    # refazer a análise apaga o que não é mais gerado
+    (base / "tabelas" / "velha.csv").write_text("x\n")
+    analise.analisar({**CFG, "caminhos": {"resultados": tmp_path}}, "piloto")
+    assert not (base / "tabelas" / "velha.csv").exists()
 
 
-# --- detector do LSB: qui-quadrado ou SPA ----------------------------------
+# --- detector de cada técnica: SPA no LSB, qui-quadrado na DCT -------------
 
-def _limpas_separadas():
-    """Estego LSB com p_max baixo e spa_carga alta: os dois detectores discordam de propósito."""
+def _detectores_discordantes():
+    """p_max alto e spa_carga baixa no LSB, e o contrário na DCT: se a análise usasse o detector
+    trocado em alguma técnica, os resultados se inverteriam."""
     res, tempos, limpas = _sinteticos()
-    res.loc[res.tecnica == "lsb", "p_max"] = 0.1
-    res.loc[res.tecnica == "lsb", "spa_carga"] = 0.5
-    limpas.loc[limpas.tecnica == "lsb", "p_max"] = 0.9
-    limpas.loc[limpas.tecnica == "lsb", "spa_carga"] = 0.0
-    limpas.loc[limpas.index[limpas.tecnica == "lsb"][0], "spa_carga"] = 0.02   # uma PNG acima de 0,018
+    lsb_r, dct_r = res.tecnica == "lsb", res.tecnica == "dct"
+    lsb_l, dct_l = limpas.tecnica == "lsb", limpas.tecnica == "dct"
+    res.loc[lsb_r, ["spa_carga", "p_max"]] = [0.5, 0.0]
+    limpas.loc[lsb_l, ["spa_carga", "p_max"]] = [0.0, 1.0]
+    limpas.loc[limpas.index[lsb_l][0], "spa_carga"] = 0.02          # uma PNG acima de 0,018
+    res.loc[dct_r, ["p_max", "spa_carga"]] = [1.0, 0.0]
+    limpas.loc[dct_l, ["p_max", "spa_carga"]] = [0.0, 1.0]
     return res, tempos, limpas
 
 
-def test_spa_como_detector_do_lsb():
-    res, tempos, limpas = _limpas_separadas()
-    tabs = gerar_tabelas(res, tempos, limpas, CFG_SPA)
+def test_lsb_usa_spa_e_dct_usa_quiquadrado():
+    res, tempos, limpas = _detectores_discordantes()
+    tabs = gerar_tabelas(res, tempos, limpas, CFG)
     assert "diagnostico_spa" not in tabs
-    lsb = analise.ROTULO["lsb"]
+    lsb, dct = analise.ROTULO["lsb"], analise.ROTULO["dct"]
     a, d = tabs["auc"], tabs["deteccao"]
-    assert (a[a["Técnica"] == lsb]["AUC"] == 1.0).all()                 # usa spa_carga
-    assert (a[a["Técnica"] == lsb]["Detector"] == "SPA (spa_carga)").all()
-    assert (a[a["Técnica"] != lsb]["Detector"] == "qui-quadrado (p_max)").all()
+    assert (a[a["Técnica"] == lsb]["AUC"] == 1.0).all()
+    assert (a[a["Técnica"] == dct]["AUC"] == 1.0).all()
+    assert (a[a["Técnica"] == lsb]["Detector"] == "SPA (carga estimada)").all()
+    assert (a[a["Técnica"] == dct]["Detector"] == "qui-quadrado (p_max)").all()
+    assert a[a["Técnica"] == lsb]["AUC p janela integral"].isna().all()   # a SPA não tem janelas
     n = int((limpas.tecnica == "lsb").sum())
     assert (d[d["Técnica"] == lsb]["Detectadas"] == f"{n}/{n}").all()
-    assert (d[d["Técnica"] == lsb]["Falsos positivos"] == f"1/{n}").all()   # capas PNG, regra > limiar
-    curva = curva_deteccao(res, limpas, CFG_SPA)
-    assert (curva[curva.tecnica == "lsb"].auc == 1.0).all()
+    assert (d[d["Técnica"] == lsb]["Falsos positivos"] == f"1/{n}").all()   # regra > 0,018
+    assert (d[d["Técnica"] == dct]["Falsos positivos"] == f"0/{n}").all()
+    curva = curva_deteccao(res, limpas, CFG)
+    assert (curva.auc == 1.0).all()
+    assert set(zip(curva.tecnica, curva.detector)) == {("lsb", "spa"), ("dct", "quiquadrado")}
 
 
-def test_quiquadrado_com_diagnostico_spa():
-    res, tempos, limpas = _limpas_separadas()
-    tabs = gerar_tabelas(res, tempos, limpas, CFG)
-    lsb = analise.ROTULO["lsb"]
-    assert (tabs["auc"][tabs["auc"]["Técnica"] == lsb]["AUC"] == 0.0).all()   # usa p_max
-    diag = tabs["diagnostico_spa"]
-    assert list(diag.Taxa) == ["1%", "5%", "20%", "100%"]
-    assert (diag["AUC SPA"] == 1.0).all()
-    n = int((limpas.tecnica == "lsb").sum())
-    assert (diag["Falsos positivos"] == f"1/{n}").all()
-
-
-def test_detector_invalido():
-    res, tempos, limpas = _sinteticos()
-    with pytest.raises(SystemExit):
-        tabela_auc(res, limpas, {**CFG, "deteccao": {"lsb": "rs", "limiar_spa": 0.018}})
+def test_detector_por_tecnica():
+    from deteccao import detector
+    assert detector(CFG, "lsb")["score"] == "spa_carga"
+    assert detector(CFG, "dct")["score"] == "p_max"
+    assert detector(CFG, "lsb")["acusa"](0.019) and not detector(CFG, "lsb")["acusa"](0.018)
+    assert detector(CFG, "dct")["acusa"](0.95) and not detector(CFG, "dct")["acusa"](0.949)
+    with pytest.raises(ValueError):
+        detector(CFG, "rs")
