@@ -43,13 +43,13 @@ python run.py analise experimento  # refaz só tabelas e figuras a partir dos CS
 Cada modo grava em `results/<modo>/`:
 
 - `ambiente.json`, `ordem_execucao.csv`;
-- `limpas.csv` (detector nas capas sem carga: `p_max` e `p_valor_janela_integral`);
-- `resultados.csv` (uma linha por imagem × técnica × taxa, com `categoria`, `p_max` e
-  `p_valor_janela_integral`) e `tempos.csv` (um bloco cronometrado por linha);
+- `limpas.csv` (detectores nas capas sem carga: `p_max`, `p_valor_janela_integral` e `spa_carga`);
+- `resultados.csv` (uma linha por imagem × técnica × taxa, com `categoria`, `p_max`,
+  `p_valor_janela_integral` e `spa_carga`) e `tempos.csv` (um bloco cronometrado por linha);
 - `tabelas/`: `carga`, `custo` (mediana [IIQ] por técnica e razão DCT/LSB por imagem),
   `qualidade`, `recuperacao`, `deteccao` (detecção em 0,95 com os falsos positivos do mesmo
-  formato), `auc`, `pares` (DCT acima, abaixo ou igual ao LSB por imagem) e `cv_tempo`, em `.csv`
-  e `.md`;
+  formato), `auc`, `pares` (DCT acima, abaixo ou igual ao LSB por imagem), `cv_tempo` e, com o
+  qui-quadrado no LSB, `diagnostico_spa`, em `.csv` e `.md`;
 - `tabelas/por_textura/`: as mesmas tabelas por categoria de textura (baixa, média e alta);
 - `figuras/`: `psnr.png` e `deteccao_curva.png` (AUC e taxa de detecção por taxa, em escala
   logarítmica).
@@ -84,6 +84,19 @@ Todos ficam em `config.toml`, com a seção do TCC que justifica cada um. Resumo
 | Memória | pico do `tracemalloc` (Python) e pico físico do processo em subprocesso novo (`psutil` + SO) |
 | Estatística | descritiva; detectabilidade pela AUC; detecção em 0,95 com falsos positivos |
 
+### Detector do LSB: qui-quadrado ou SPA
+
+A seção `[deteccao]` do `config.toml` escolhe o detector usado na análise do LSB:
+
+- `lsb = "quiquadrado"` (padrão): o LSB é avaliado pelo `p_max`, como a DCT. A estimativa da
+  SPA aparece só na tabela `diagnostico_spa` (AUC e detecção da SPA no LSB, por taxa).
+- `lsb = "spa"`: a AUC, a tabela de detecção e a figura de curva do LSB usam `spa_carga`, a carga
+  estimada pela análise de pares de amostras (Dumitrescu; Wu; Wang, 2003), e a imagem é dada como
+  detectada se `spa_carga > limiar_spa` (0,018). Os falsos positivos vêm das mesmas capas PNG.
+
+A coleta grava `spa_carga` nas linhas do LSB e nas capas PNG em qualquer caso (vazia na DCT),
+então a escolha só muda a análise. Ela é definida no piloto, antes do experimento.
+
 ## Estrutura
 
 ```
@@ -91,7 +104,7 @@ config.toml        parâmetros do experimento
 run.py             ponto de entrada
 src/               técnicas, métricas, detector, coleta e análise
 scripts/           sorteio das imagens e preparo das capas (rodam uma vez)
-tests/             ida e volta, alteração mínima, capacidade, payload, detector, memória, análise
+tests/             ida e volta, alteração mínima, capacidade, payload, detectores, memória, análise
 dataset/           manifesto e sorteio (as imagens ficam fora do Git)
 results/           saídas da coleta e da análise
 ```

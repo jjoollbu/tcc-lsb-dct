@@ -23,6 +23,7 @@ from payload import gerar_fluxo, n_bytes, recortar, sha256
 from qualidade import qualidade
 from quiquadrado import p_max, p_valor_janela_integral
 from sementes import fluxos
+from spa import spa_carga
 
 TECNICAS = ("lsb", "dct")
 
@@ -88,6 +89,7 @@ def _uma_combinacao(cfg, c, fluxo, commit, pasta_estego):
         recuperado = extrair_lsb(lida, n)
         q = qualidade(capa, lida)
         seq = sequencia_lsb(lida)
+        carga_spa = spa_carga(lida)
     else:
         arq = pasta_estego / f"{chave}.jpg"
         jpg.Y = estego; jpg.write_dct(str(arq))
@@ -96,6 +98,7 @@ def _uma_combinacao(cfg, c, fluxo, commit, pasta_estego):
         q = qualidade(jpeglib.read_spatial(str(caminho)).spatial[..., 0],   # JPEG × JPEG decodificados
                       jpeglib.read_spatial(str(arq)).spatial[..., 0])
         seq = sequencia_dct(lida)
+        carga_spa = None                   # a SPA só se aplica ao domínio espacial (LSB)
 
     semente = cfg["semente"]
     p_esc = medir_memoria_processo(c.tecnica, "esconder", caminho, n, semente, cc["memoria_execucoes"])
@@ -117,6 +120,7 @@ def _uma_combinacao(cfg, c, fluxo, commit, pasta_estego):
         **q,
         "p_max": p_max(seq, cfg["detector"]["passos_janela"]),
         "p_valor_janela_integral": p_valor_janela_integral(seq),
+        "spa_carga": carga_spa,
         "recuperado_exato": recuperado == pl,
         "ber": float((bits_rec != bits_pl).mean()) if n else 0.0,
         "mem_py_esconder": max(m_esc), "mem_py_extrair": max(m_ext),

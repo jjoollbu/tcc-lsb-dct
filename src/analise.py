@@ -5,6 +5,8 @@ de pares por imagem (DCT acima, abaixo ou igual ao LSB), razão DCT/LSB por imag
 coeficiente de variação do tempo. A detectabilidade é comparada pela AUC (estego contra capas
 limpas do mesmo formato) e pela taxa de detecção no limiar do config, sempre ao lado da taxa
 de falsos positivos, com IC de Wilson. Nenhum p-valor de comparação entre técnicas.
+O detector do LSB vem de [deteccao].lsb no config: "quiquadrado" (p_max, como na DCT) ou "spa"
+(spa_carga > limiar_spa). Com "quiquadrado", a SPA aparece só na tabela diagnostico_spa.
 Grava em results/<modo>/tabelas/ (CSV e .md prontos para o texto), em
 results/<modo>/tabelas/por_textura/ (as mesmas tabelas por categoria de textura) e em
 results/<modo>/figuras/.
@@ -32,6 +34,24 @@ METRICAS_CUSTO = {
     "mem_proc_extrair": ("Memória processo extrair (KiB)", 1024, 0),
 }
 METRICAS_QUALIDADE = ("psnr", "ssim", "mse")
+NOMES_DETECTOR = {"quiquadrado": "qui-quadrado (p_max)", "spa": "SPA (spa_carga)"}
+
+
+def _detector_spa(cfg):
+    return {"nome": "spa", "score": "spa_carga", "limiar": cfg["deteccao"]["limiar_spa"],
+            "acusa": lambda s: s > cfg["deteccao"]["limiar_spa"]}
+
+
+def detector(cfg, tecnica) -> dict:
+    """Score e regra de decisão de cada técnica. A DCT usa sempre o qui-quadrado; o LSB usa o
+    detector de [deteccao].lsb. Os falsos positivos usam o mesmo detector nas capas limpas."""
+    escolha = cfg["deteccao"]["lsb"] if tecnica == "lsb" else "quiquadrado"
+    if escolha not in NOMES_DETECTOR:
+        raise SystemExit(f'[deteccao].lsb deve ser "quiquadrado" ou "spa", não "{escolha}".')
+    if escolha == "spa":
+        return _detector_spa(cfg)
+    limiar = cfg["detector"]["limiar"]
+    return {"nome": "quiquadrado", "score": "p_max", "limiar": limiar, "acusa": lambda s: s >= limiar}
 
 
 # --- formatação -------------------------------------------------------------
@@ -184,20 +204,23 @@ def tabela_recuperacao(res, cfg):
     })
 
 
+def _deteccao(g, neg, det):
+    """Detecção nas estego g e falsos positivos nas capas limpas neg, com o mesmo detector."""
+    k, n = int(det["acusa"](g[det["score"]]).sum()), len(g)
+    kf, nf = int(det["acusa"](neg[det["score"]]).sum()), len(neg)
+    return {"Detector": NOMES_DETECTOR[det["nome"]], "Limiar": det["limiar"],
+            "Detectadas": f"{k}/{n}", "Taxa de detecção": _pct(k, n),
+            "IC 95% (Wilson)": _ic_texto(k, n),
+            "Falsos positivos": f"{kf}/{nf}", "Taxa de falsos positivos": _pct(kf, nf),
+            "IC 95% FP (Wilson)": _ic_texto(kf, nf),
+            "Score mediano": _num(g[det["score"]].median(), 3)}
+
+
 def tabela_deteccao(res, limpas, cfg):
     """Detecção no limiar ao lado dos falsos positivos das capas limpas do mesmo formato."""
-    limiar = cfg["detector"]["limiar"]
-
     def det(g):
         tec = g.tecnica.iloc[0]
-        k, n = int((g.p_max >= limiar).sum()), len(g)
-        neg = limpas[limpas.tecnica == tec]
-        kf, nf = int((neg.p_max >= limiar).sum()), len(neg)
-        return {"Detectadas": f"{k}/{n}", "Taxa de detecção": _pct(k, n),
-                "IC 95% (Wilson)": _ic_texto(k, n),
-                "Falsos positivos": f"{kf}/{nf}", "Taxa de falsos positivos": _pct(kf, nf),
-                "IC 95% FP (Wilson)": _ic_texto(kf, nf),
-                "p_max mediano": _num(g.p_max.median(), 3)}
+        return _deteccao(g, limpas[limpas.tecnica == tec], detector(cfg, tec))
     return _por_grupo(res, cfg, det)
 
 
@@ -211,14 +234,35 @@ def tabela_auc(res, limpas, cfg):
             neg = limpas[limpas.tecnica == tec]
             if not len(pos):
                 continue
+            det = detector(cfg, tec)
             linha = {"Técnica": ROTULO[tec], "Taxa": _rotulo_taxa(cfg, taxa),
+                     "Detector": NOMES_DETECTOR[det["nome"]],
                      "n estego": len(pos), "n limpas": len(neg)}
-            for score, nome in (("p_max", "AUC p_max"),
-                                ("p_valor_janela_integral", "AUC p janela integral")):
+            for score, nome, nan in ((det["score"], "AUC", "NaN excluídos"),
+                                     ("p_valor_janela_integral", "AUC p janela integral",
+                                      "NaN excluídos (p janela integral)")):
                 sp, sn = pos[score].dropna(), neg[score].dropna()
                 linha[nome] = auc(sp, sn)
-                linha[f"NaN excluídos ({score})"] = int(len(pos) - len(sp) + len(neg) - len(sn))
+                linha[nan] = int(len(pos) - len(sp) + len(neg) - len(sn))
             linhas.append(linha)
+    return pd.DataFrame(linhas)
+
+
+def tabela_diagnostico_spa(res, limpas, cfg):
+    """SPA no LSB, por taxa, quando o detector do LSB é o qui-quadrado: AUC contra as capas PNG
+    limpas e detecção em spa_carga > limiar_spa, com os falsos positivos das mesmas capas."""
+    det = _detector_spa(cfg)
+    neg = limpas[limpas.tecnica == "lsb"]
+    linhas = []
+    for taxa in _taxas(cfg):
+        pos = res[(res.taxa == taxa) & (res.tecnica == "lsb")]
+        if not len(pos):
+            continue
+        sp, sn = pos.spa_carga.dropna(), neg.spa_carga.dropna()
+        linhas.append({"Taxa": _rotulo_taxa(cfg, taxa), "n estego": len(pos), "n limpas": len(neg),
+                       "AUC SPA": auc(sp, sn),
+                       "NaN excluídos": int(len(pos) - len(sp) + len(neg) - len(sn)),
+                       **_deteccao(pos, neg, det)})
     return pd.DataFrame(linhas)
 
 
@@ -266,6 +310,8 @@ def gerar_tabelas(res, tempos, limpas, cfg) -> dict:
         "auc": tabela_auc(res, limpas, cfg),
         "pares": tabela_pares(res, cfg),
         "cv_tempo": tabela_cv_tempo(tempos, cfg),
+        **({"diagnostico_spa": tabela_diagnostico_spa(res, limpas, cfg)}
+           if cfg["deteccao"]["lsb"] == "quiquadrado" else {}),
     }
 
 
@@ -287,19 +333,20 @@ def tabelas_por_textura(res, tempos, limpas, cfg) -> dict:
 # --- figuras ----------------------------------------------------------------
 
 def curva_deteccao(res, limpas, cfg) -> pd.DataFrame:
-    """Pontos da figura de curva: AUC (p_max) e taxa de detecção com IC de Wilson, por técnica e taxa."""
-    limiar = cfg["detector"]["limiar"]
+    """Pontos da figura de curva: AUC e taxa de detecção com IC de Wilson, por técnica e taxa,
+    com o detector de cada técnica."""
     linhas = []
     for tec in TECNICAS:
-        neg = limpas[limpas.tecnica == tec].p_max.dropna()
+        det = detector(cfg, tec)
+        neg = limpas[limpas.tecnica == tec][det["score"]].dropna()
         for taxa in _taxas(cfg):
             g = res[(res.tecnica == tec) & (res.taxa == taxa)]
             if not len(g):
                 continue
-            k, n = int((g.p_max >= limiar).sum()), len(g)
+            k, n = int(det["acusa"](g[det["score"]]).sum()), len(g)
             lo, hi = _ic_wilson(k, n)
-            linhas.append({"tecnica": tec, "fracao": cfg["taxas"][taxa],
-                           "auc": auc(g.p_max.dropna(), neg),
+            linhas.append({"tecnica": tec, "detector": det["nome"], "fracao": cfg["taxas"][taxa],
+                           "auc": auc(g[det["score"]].dropna(), neg),
                            "deteccao": 100 * k / n, "ic_inf": 100 * lo, "ic_sup": 100 * hi})
     return pd.DataFrame(linhas)
 
@@ -309,9 +356,10 @@ def figura_curva(curva, pasta):
     for k, tec in enumerate(TECNICAS):
         c = curva[curva.tecnica == tec].sort_values("fracao")
         x = 100 * c.fracao * 1.06 ** (k - 0.5)       # deslocamento leve para as linhas não se cobrirem
-        ax_auc.plot(x, c.auc, marker="o", label=ROTULO[tec])
+        rotulo = ROTULO[tec] + (" – SPA" if c.detector.iloc[0] == "spa" else "")
+        ax_auc.plot(x, c.auc, marker="o", label=rotulo)
         err = np.array([c.deteccao - c.ic_inf, c.ic_sup - c.deteccao])
-        ax_det.errorbar(x, c.deteccao, yerr=err, marker="o", capsize=4, label=ROTULO[tec])
+        ax_det.errorbar(x, c.deteccao, yerr=err, marker="o", capsize=4, label=rotulo)
     taxas = sorted(100 * curva.fracao.unique())
     for ax in (ax_auc, ax_det):
         ax.set_xscale("log")
@@ -319,7 +367,7 @@ def figura_curva(curva, pasta):
         ax.set_xlabel("Ocupação da capacidade")
         ax.legend()
     ax_auc.axhline(0.5, ls="--", c="gray", lw=1)
-    ax_auc.set_ylim(0, 1.02); ax_auc.set_ylabel("AUC (p_max, estego × capas limpas)")
+    ax_auc.set_ylim(0, 1.02); ax_auc.set_ylabel("AUC (estego × capas limpas)")
     ax_det.set_ylim(0, 105); ax_det.set_ylabel("Imagens detectadas (%)")
     f.tight_layout(); f.savefig(pasta / "deteccao_curva.png", dpi=200); plt.close(f)
 
@@ -351,10 +399,13 @@ def analisar(cfg, modo):
     res = res.merge(_tempos_por_imagem(tempos), on=["tecnica", "taxa", "id"])
 
     tab, fig = base / "tabelas", base / "figuras"
-    tab.mkdir(exist_ok=True); fig.mkdir(exist_ok=True)
+    textura = tab / "por_textura"
+    for pasta in (tab, textura, fig):
+        pasta.mkdir(exist_ok=True)
+        for antigo in [*pasta.glob("*.csv"), *pasta.glob("*.md"), *pasta.glob("*.png")]:
+            antigo.unlink()                # tudo é refeito a partir dos CSV; nada de tabela velha
     for nome, df in gerar_tabelas(res, tempos, limpas, cfg).items():
         _salvar(df, tab, nome)
-    textura = tab / "por_textura"; textura.mkdir(exist_ok=True)
     for nome, df in tabelas_por_textura(res, tempos, limpas, cfg).items():
         _salvar(df, textura, nome)
 
