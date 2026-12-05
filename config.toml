@@ -4,11 +4,13 @@
 semente = 2026                    # Seção 3.4: semente mestra de todos os sorteios
 
 # Seção 3.4.2: fração da capacidade de cada técnica, calculada imagem por imagem.
-# Bytes inseridos = piso(fração × capacidade_em_bits / 8).
+# Bytes inseridos = piso(fração × capacidade_em_bits / 8). A menor taxa não fica abaixo
+# da menor janela do detector (1 / passos_janela).
 [taxas]
-baixa = 0.03                      # transição da SPA (Dumitrescu; Wu; Wang, 2003)
-media = 0.20                      # maior carga testada na SPA; exemplo da RS (Fridrich; Goljan; Du, 2001)
-alta = 1.00                       # capacidade inteira, cenário do qui-quadrado (Westfeld; Pfitzmann, 1999)
+t01 = 0.01    # amostra inicial de Westfeld e Pfitzmann (1999); igual à menor janela do detector
+t05 = 0.05    # testada pela SPA (Dumitrescu; Wu; Wang, 2003); exemplo da RS (Fridrich; Goljan; Du, 2001)
+t20 = 0.20    # maior carga testada pela SPA; exemplo da RS
+t100 = 1.00   # capacidade inteira; controle positivo do detector
 
 [dct]
 qualidade_jpeg = 95               # Seção 3.3.2: QF das capas JPEG

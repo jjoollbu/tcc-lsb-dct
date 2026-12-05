@@ -14,9 +14,10 @@ from custo import medir_memoria_processo
 from dct import BANDA, capacidade_dct, coeficientes_banda, esconder_dct, extrair_dct, sequencia_dct
 from lsb import capacidade_lsb, esconder_lsb, extrair_lsb
 from payload import TAMANHO_FLUXO, gerar_fluxo, n_bytes, recortar, sha256
-from quiquadrado import p_max
+from config import carregar
+from quiquadrado import p_max, p_valor_janela, p_valor_janela_integral
 
-FRACOES = [0.03, 0.20, 1.00]
+FRACOES = [0.01, 0.05, 0.20, 1.00]
 SHA_FLUXO_2026 = "c52e2e46175a8f12c4f2c2c88f0da79081c68f1ca6fc3e6f5f5362486c221f91"
 
 
@@ -112,6 +113,41 @@ def test_capacidade(capa, Y):
 def test_detector_acusa_insercao_total(capa, fluxo):
     estego = esconder_lsb(capa, recortar(fluxo, n_bytes(1.0, capacidade_lsb(capa))))
     assert p_max(estego.ravel()) > 0.95
+
+
+@pytest.fixture(scope="module")
+def estego_20(capa, fluxo):
+    """20% da capacidade inserida em sequência no LSB."""
+    return esconder_lsb(capa, recortar(fluxo, n_bytes(0.20, capacidade_lsb(capa))))
+
+
+def _ultima_janela(seq, passos=100):
+    """Janela k = passos da varredura de p_max, com o mesmo corte de p_max."""
+    k = passos
+    return p_valor_janela(seq[: len(seq) * k // passos])
+
+
+def test_janela_integral_igual_a_ultima_janela(capa, estego_20, Y):
+    for seq in (capa.ravel(), estego_20.ravel(), sequencia_dct(Y)):
+        assert p_valor_janela_integral(seq) == _ultima_janela(seq)
+
+
+def test_p_max_nao_menor_que_janela_integral(capa, estego_20, Y, fluxo):
+    S = esconder_dct(Y, recortar(fluxo, n_bytes(0.20, capacidade_dct(Y))))
+    for seq in (capa.ravel(), estego_20.ravel(), sequencia_dct(Y), sequencia_dct(S)):
+        assert p_max(seq) >= p_valor_janela_integral(seq)
+
+
+def test_carga_parcial_sequencial_lsb(estego_20):
+    """Com 20% em sequência, o começo da sequência denuncia a carga e a janela inteira não."""
+    seq = estego_20.ravel()
+    assert p_max(seq) >= 0.99
+    assert p_valor_janela_integral(seq) < 0.05
+
+
+def test_menor_taxa_cabe_na_menor_janela():
+    cfg = carregar()
+    assert min(cfg["taxas"].values()) >= 1 / cfg["detector"]["passos_janela"]
 
 
 # --- memória do processo ---------------------------------------------------

@@ -35,3 +35,8 @@ def p_max(sequencia: np.ndarray, passos: int = 100) -> float:
             if p == p:                             # descarta nan
                 ps.append(p)
     return max(ps) if ps else float("nan")
+
+
+def p_valor_janela_integral(sequencia: np.ndarray) -> float:
+    """p-valor da janela de 100% (a sequência elegível inteira), igual à última janela de p_max."""
+    return p_valor_janela(sequencia)

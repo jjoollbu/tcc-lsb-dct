@@ -21,7 +21,7 @@ from dct import ac_nao_nulos, capacidade_dct, esconder_dct, extrair_dct, sequenc
 from lsb import capacidade_lsb, esconder_lsb, extrair_lsb, sequencia_lsb
 from payload import gerar_fluxo, n_bytes, recortar, sha256
 from qualidade import qualidade
-from quiquadrado import p_max
+from quiquadrado import p_max, p_valor_janela_integral
 from sementes import fluxos
 
 TECNICAS = ("lsb", "dct")
@@ -47,8 +47,10 @@ def imagens_do_modo(cfg, modo) -> pd.DataFrame:
 
 
 def montar_ordem(cfg, modo) -> pd.DataFrame:
-    ids = sorted(imagens_do_modo(cfg, modo)["id"], key=int)
-    combos = pd.DataFrame([{"tecnica": t, "taxa": x, "id": i}
+    imagens = imagens_do_modo(cfg, modo)
+    categoria = dict(zip(imagens["id"], imagens["categoria"]))
+    ids = sorted(imagens["id"], key=int)
+    combos = pd.DataFrame([{"tecnica": t, "taxa": x, "id": i, "categoria": categoria[i]}
                            for i in ids for t in TECNICAS for x in cfg["taxas"]])
     perm = fluxos(cfg["semente"])["ordem"].permutation(len(combos))
     return combos.iloc[perm].reset_index(drop=True)
@@ -105,6 +107,7 @@ def _uma_combinacao(cfg, c, fluxo, commit, pasta_estego):
     bits_rec = np.unpackbits(np.frombuffer(recuperado, np.uint8))
     linha = {
         "tecnica": c.tecnica, "taxa": c.taxa, "fracao": cfg["taxas"][c.taxa], "id": c.id,
+        "categoria": c.categoria,
         "inicio": inicio, "fim": datetime.datetime.now().isoformat(), "commit": commit,
         "capacidade_bits": capacidade, "n_bytes": n, "ocupacao": n * 8 / capacidade,
         "bpp": n * 8 / 262_144, "bpnzac": (n * 8 / nz_ac) if nz_ac else None,
@@ -113,6 +116,7 @@ def _uma_combinacao(cfg, c, fluxo, commit, pasta_estego):
         "bytes_capa": caminho.stat().st_size, "bytes_estego": arq.stat().st_size,
         **q,
         "p_max": p_max(seq, cfg["detector"]["passos_janela"]),
+        "p_valor_janela_integral": p_valor_janela_integral(seq),
         "recuperado_exato": recuperado == pl,
         "ber": float((bits_rec != bits_pl).mean()) if n else 0.0,
         "mem_py_esconder": max(m_esc), "mem_py_extrair": max(m_ext),

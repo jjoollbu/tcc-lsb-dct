@@ -10,7 +10,7 @@ from PIL import Image
 from coleta import imagens_do_modo
 from dct import sequencia_dct
 from lsb import sequencia_lsb
-from quiquadrado import p_max
+from quiquadrado import p_max, p_valor_janela_integral
 
 
 def analisar_limpas(cfg, modo):
@@ -19,10 +19,10 @@ def analisar_limpas(cfg, modo):
     for r in imagens_do_modo(cfg, modo).itertuples():
         png = np.array(Image.open(cfg["caminhos"]["capas_png"] / f"{r.id}.png"))
         Y = jpeglib.read_dct(str(cfg["caminhos"]["capas_jpeg"] / f"{r.id}.jpg")).Y
-        linhas += [{"id": r.id, "categoria": r.categoria, "tecnica": "lsb",
-                    "p_max": p_max(sequencia_lsb(png), passos)},
-                   {"id": r.id, "categoria": r.categoria, "tecnica": "dct",
-                    "p_max": p_max(sequencia_dct(Y), passos)}]
+        for tecnica, seq in (("lsb", sequencia_lsb(png)), ("dct", sequencia_dct(Y))):
+            linhas.append({"id": r.id, "categoria": r.categoria, "tecnica": tecnica,
+                           "p_max": p_max(seq, passos),
+                           "p_valor_janela_integral": p_valor_janela_integral(seq)})
     df = pd.DataFrame(linhas)
     df["falso_positivo"] = df.p_max >= limiar
     saida = cfg["caminhos"]["resultados"] / modo; saida.mkdir(parents=True, exist_ok=True)
