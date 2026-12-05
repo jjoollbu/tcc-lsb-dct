@@ -1,0 +1,10 @@
+# Python 3.12 (o config é lido com tomllib, que só existe a partir da 3.11)
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scikit-image==0.25.2
+jpeglib==1.0.2
+pillow==12.3.0
+psutil==7.2.2
+matplotlib==3.10.7
+pytest==8.4.2
