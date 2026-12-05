@@ -12,7 +12,8 @@ executável) nas mesmas imagens da BOSSBase 1.01:
 A carga é uma **fração da capacidade de cada técnica**, calculada imagem por imagem: 1%, 5%, 20%
 e 100%. As técnicas são comparadas em custo (tempo, CPU e memória), qualidade (PSNR, SSIM e MSE),
 recuperação (SHA-256 e taxa de erro de bits) e detecção pelo ataque qui-quadrado de Westfeld e
-Pfitzmann.
+Pfitzmann. No LSB, a detecção pode ser feita, em vez disso, pela análise de pares de amostras
+(SPA) de Dumitrescu, Wu e Wang (2003); ver [Detector do LSB](#detector-do-lsb-qui-quadrado-ou-spa).
 
 ## Resultados
 
@@ -34,8 +35,17 @@ As imagens não vão para o Git. Coloque as capas em `dataset/capas/png/` e
 `dataset/capas/jpeg/` (ou gere-as a partir da BOSSBase, abaixo). A coleta confere o SHA-256 de
 cada capa contra o `dataset/manifest.csv` antes de começar.
 
+**Rode o piloto e o experimento no contêiner.** A memória física do processo só é medida no Linux
+(inclusive WSL2 e Docker); fora dele, essas colunas ficam vazias. Os testes rodam em qualquer
+sistema.
+
 ```bash
-python run.py piloto               # 9 imagens, para conferir o fluxo e estimar a duração
+docker compose up -d --build
+docker exec -it tcc_runner bash      # os comandos abaixo rodam dentro do contêiner
+```
+
+```bash
+python run.py piloto               # 9 imagens ([piloto] do config), para conferir o fluxo e estimar a duração
 python run.py experimento          # 90 imagens × 2 técnicas × 4 taxas = 720 combinações
 python run.py analise experimento  # refaz só tabelas e figuras a partir dos CSV
 ```
@@ -43,7 +53,9 @@ python run.py analise experimento  # refaz só tabelas e figuras a partir dos CS
 Cada modo grava em `results/<modo>/`:
 
 - `ambiente.json`, `ordem_execucao.csv`;
-- `limpas.csv` (detectores nas capas sem carga: `p_max`, `p_valor_janela_integral` e `spa_carga`);
+- `limpas.csv` (detectores nas capas sem carga: `p_max`, `p_valor_janela_integral` e `spa_carga`;
+  a coluna `falso_positivo` desse arquivo é sempre a do qui-quadrado, e as tabelas recalculam os
+  falsos positivos com o detector escolhido em `[deteccao]`);
 - `resultados.csv` (uma linha por imagem × técnica × taxa, com `categoria`, `p_max`,
   `p_valor_janela_integral` e `spa_carga`) e `tempos.csv` (um bloco cronometrado por linha);
 - `tabelas/`: `carga`, `custo` (mediana [IIQ] por técnica e razão DCT/LSB por imagem),
@@ -55,9 +67,8 @@ Cada modo grava em `results/<modo>/`:
   logarítmica).
 
 A coleta recusa rodar com alterações sem commit em `src/`, `config.toml` ou `run.py`, grava o
-commit em cada linha e retoma de onde parou se for interrompida.
-
-Também roda em contêiner: `docker compose up -d --build` e `docker exec -it tcc_runner bash`.
+commit em cada linha e retoma de onde parou se for interrompida. `python run.py analise` não faz
+essa verificação: a análise pode ser refeita com o config alterado, sem coletar de novo.
 
 ### Gerar as capas a partir da BOSSBase
 
@@ -80,8 +91,9 @@ Todos ficam em `config.toml`, com a seção do TCC que justifica cada um. Resumo
 | Payload | primeiros n bytes de um fluxo PCG64 de 32.768 bytes (SHA-256 `c52e2e46…221f91`) |
 | JPEG | qualidade 95, estego gravada sem recompressão |
 | Detector | qui-quadrado, janelas de 1% a 100% da sequência elegível, detectado se p_max ≥ 0,95 |
+| Detector do LSB | qui-quadrado (padrão) ou SPA, detectado se a carga estimada > 0,018 (`[deteccao]`) |
 | Tempo e CPU | `perf_counter` e `process_time`, 35 blocos de 100 chamadas, 5 de aquecimento |
-| Memória | pico do `tracemalloc` (Python) e pico físico do processo em subprocesso novo (`psutil` + SO) |
+| Memória | pico do `tracemalloc` (Python) e pico físico do processo em subprocesso novo (`psutil` + SO; só no Linux) |
 | Estatística | descritiva; detectabilidade pela AUC; detecção em 0,95 com falsos positivos |
 
 ### Detector do LSB: qui-quadrado ou SPA
@@ -97,6 +109,21 @@ A seção `[deteccao]` do `config.toml` escolhe o detector usado na análise do 
 A coleta grava `spa_carga` nas linhas do LSB e nas capas PNG em qualquer caso (vazia na DCT),
 então a escolha só muda a análise. Ela é definida no piloto, antes do experimento.
 
+### Testar a SPA no piloto
+
+1. Entre no contêiner: `docker compose up -d --build` e `docker exec -it tcc_runner bash`.
+2. Para comparar com mais capas limpas, use `[piloto] imagens_por_categoria = 10` (as 30 imagens
+   de piloto, 240 combinações) e faça commit antes de rodar. Com o valor padrão (3), a comparação
+   usa só 9 capas limpas.
+3. Com `[deteccao] lsb = "quiquadrado"` (padrão), rode `python run.py piloto`. A tabela
+   `results/piloto/tabelas/diagnostico_spa.md` mostra a AUC e a detecção da SPA no LSB, por taxa;
+   as tabelas `auc` e `deteccao` mostram o qui-quadrado nas mesmas imagens.
+4. Para ver a análise inteira com a SPA, troque para `lsb = "spa"` e rode
+   `python run.py analise piloto`. Não é preciso coletar de novo: `spa_carga` já está nos CSV, e a
+   análise refeita apaga as tabelas e figuras antigas.
+5. Antes do experimento, fixe a escolha em `lsb` e faça commit: a coleta recusa rodar com o
+   config alterado sem commit.
+
 ## Estrutura
 
 ```
@@ -104,7 +131,8 @@ config.toml        parâmetros do experimento
 run.py             ponto de entrada
 src/               técnicas, métricas, detector, coleta e análise
 scripts/           sorteio das imagens e preparo das capas (rodam uma vez)
-tests/             ida e volta, alteração mínima, capacidade, payload, detectores, memória, análise
+tests/             ida e volta, alteração mínima, capacidade, payload, detectores, memória, análise,
+                   SPA e verificações independentes das técnicas, do JPEG, do PNG e do qui-quadrado
 dataset/           manifesto e sorteio (as imagens ficam fora do Git)
 results/           saídas da coleta e da análise
 ```
