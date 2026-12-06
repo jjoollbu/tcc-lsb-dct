@@ -1,0 +1,9 @@
+# O código entra no contêiner pelo volume do docker-compose (.:/app); a imagem só precisa das
+# dependências. Fora daqui, a BOSSBase (2,5 GB) iria para o contexto de build a cada construção.
+dataset/imagens/
+dataset/capas/
+results/
+.venv/
+venv/
+**/__pycache__/
+.pytest_cache/
