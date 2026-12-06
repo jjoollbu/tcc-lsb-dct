@@ -5,7 +5,8 @@ Grava em results/<modo>/:
     resultados.csv       uma linha por combinação
     tempos.csv           uma linha por bloco cronometrado
     estego/              imagens estego (fora do Git)
-Recusa rodar com código sem commit e retoma de onde parou se for interrompida.
+Grava o commit do código em cada linha (com "+alteracoes" se houver mudanças sem commit) e
+retoma de onde parou se for interrompida.
 """
 import datetime
 import subprocess
@@ -27,15 +28,14 @@ from sementes import fluxos
 TECNICAS = ("lsb", "dct")
 
 
-def commit_atual(exigir_limpo=True) -> str:
-    if exigir_limpo:
-        sujo = subprocess.run(["git", "status", "--porcelain", "src", "config.toml", "run.py"],
-                              cwd=RAIZ, capture_output=True, text=True).stdout.strip()
-        if sujo:
-            raise SystemExit("Há alterações sem commit em src/, config.toml ou run.py. "
-                             "Faça commit antes de medir.")
-    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=RAIZ,
-                          capture_output=True, text=True).stdout.strip()
+def commit_atual() -> str:
+    """Commit do código, com "+alteracoes" se houver mudanças sem commit em src/, config.toml ou
+    run.py. Só registra: a coleta roda de qualquer forma."""
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=RAIZ,
+                            capture_output=True, text=True).stdout.strip()
+    sujo = subprocess.run(["git", "status", "--porcelain", "src", "config.toml", "run.py"],
+                          cwd=RAIZ, capture_output=True, text=True).stdout.strip()
+    return f"{commit}+alteracoes" if commit and sujo else commit
 
 
 def imagens_do_modo(cfg, modo) -> pd.DataFrame:
@@ -144,8 +144,8 @@ def conferir_capas(cfg, modo):
         raise SystemExit("Capas não conferem com o manifesto:\n  " + "\n  ".join(erros[:10]))
 
 
-def coletar(cfg, modo, exigir_limpo=True):
-    commit = commit_atual(exigir_limpo)
+def coletar(cfg, modo):
+    commit = commit_atual()
     conferir_capas(cfg, modo)
     saida = cfg["caminhos"]["resultados"] / modo
     pasta_estego = saida / "estego"; pasta_estego.mkdir(parents=True, exist_ok=True)

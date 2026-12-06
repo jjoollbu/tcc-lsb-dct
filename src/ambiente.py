@@ -59,6 +59,8 @@ def registrar_ambiente(cfg, modo):
         "virtualizacao": virt,
         "bibliotecas": {p: version(p) for p in PACOTES},
         "commit": _cmd(["git", "rev-parse", "HEAD"]),
+        "alteracoes_sem_commit": [l.strip() for l in (_cmd(["git", "status", "--porcelain", "src",
+                                                            "config.toml", "run.py"]) or "").splitlines()],
         "pid": os.getpid(),
     }
     saida = cfg["caminhos"]["resultados"] / modo; saida.mkdir(parents=True, exist_ok=True)

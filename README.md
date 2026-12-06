@@ -72,7 +72,7 @@ python run.py piloto
 
 - Roda as 30 imagens de piloto (`[piloto] imagens_por_categoria = 10`, 10 por categoria de
   textura), 240 combinações. Para um teste mais rápido do fluxo, reduza o valor (por exemplo, `3`
-  dá 9 imagens) e faça commit antes de rodar.
+  dá 9 imagens).
 - Na máquina usada no desenvolvimento, as 240 combinações levaram cerca de 14 minutos.
 - Confira em `results/piloto/tabelas/`: `recuperacao` com todas as mensagens recuperadas,
   `cv_tempo` com coeficientes de variação baixos, e `auc` e `deteccao`.
@@ -84,8 +84,9 @@ python run.py experimento          # 90 imagens × 2 técnicas × 4 taxas = 720 
 ```
 
 - Pelo tempo do piloto, leva cerca de 45 minutos; o tempo real depende da máquina.
-- A coleta recusa rodar com alterações sem commit em `src/`, `config.toml` ou `run.py` e grava o
-  commit em cada linha.
+- A coleta grava o commit do código em cada linha e em `ambiente.json`. Se houver alterações sem
+  commit em `src/`, `config.toml` ou `run.py`, o commit sai com o sufixo `+alteracoes` e
+  `ambiente.json` lista os arquivos alterados. Isso só registra; não impede a execução.
 - Se for interrompida, rode o mesmo comando de novo: ela retoma de onde parou, sem repetir as
   combinações já gravadas.
 - Para recomeçar do zero, apague `results/experimento/` antes.
@@ -98,8 +99,6 @@ coletar de novo:
 ```bash
 python run.py analise experimento  # ou: python run.py analise piloto
 ```
-
-A análise não exige commit: pode ser refeita com o config alterado.
 
 ### Saídas
 
