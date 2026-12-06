@@ -7,3 +7,6 @@ results/*/estego/
 venv/
 __pycache__/
 .pytest_cache/
+
+# Resultados do piloto ficam fora do Git: só os do experimento são versionados
+results/piloto/

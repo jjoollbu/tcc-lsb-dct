@@ -4,13 +4,15 @@ import pandas as pd
 import pytest
 
 import analise
-from analise import (auc, curva_deteccao, figura_curva, gerar_tabelas, razao, resumo_razao,
+import figuras
+from analise import (auc, curva_deteccao, gerar_tabelas, razao, resumo_razao,
                      tabela_auc, tabela_cv_tempo, tabela_deteccao, tabela_pares,
                      tabelas_por_textura)
 
 CFG = {"taxas": {"t01": 0.01, "t05": 0.05, "t20": 0.20, "t100": 1.00},
        "detector": {"limiar": 0.95, "passos_janela": 100, "limiar_spa": 0.018}}
 METRICAS = [*analise.METRICAS_CUSTO, *analise.METRICAS_QUALIDADE]
+FIGURAS = {"custo_tempo.png", "custo_memoria.png", "distorcao.png", "deteccao.png"}
 
 
 def _sinteticos(n_por_categoria=3, semente=0):
@@ -94,13 +96,22 @@ def test_deteccao_traz_falsos_positivos_do_mesmo_formato():
     assert {"Taxa de detecção", "Taxa de falsos positivos", "IC 95% FP (Wilson)"} <= set(t.columns)
 
 
-def test_figura_curva_com_quatro_pontos_por_tecnica(tmp_path):
+def test_curva_com_quatro_pontos_por_tecnica(tmp_path):
     res, _, limpas = _sinteticos()
     curva = curva_deteccao(res, limpas, CFG)
     assert (curva.groupby("tecnica").size() == 4).all()
     assert sorted(curva.fracao.unique()) == [0.01, 0.05, 0.20, 1.00]
-    figura_curva(curva, tmp_path)
-    assert (tmp_path / "deteccao_curva.png").stat().st_size > 0
+    figuras.figura_deteccao(curva, tmp_path, {"lsb": 20.0, "dct": 0.0})
+    assert (tmp_path / "deteccao.png").stat().st_size > 0
+
+
+def test_figura_memoria_sem_memoria_do_processo(tmp_path):
+    """Fora do Linux a memória do processo fica vazia: a figura sai mesmo assim."""
+    res, _, _ = _sinteticos()
+    res["mem_proc_esconder"] = np.nan
+    res["mem_proc_extrair"] = np.nan
+    figuras.figura_memoria(res, tmp_path)
+    assert (tmp_path / "custo_memoria.png").stat().st_size > 0
 
 
 # --- pares e razão ---------------------------------------------------------
@@ -172,11 +183,13 @@ def test_analise_completa_sem_wilcoxon(tmp_path):
        .to_csv(base / "resultados.csv", index=False)
     tempos.to_csv(base / "tempos.csv", index=False)
     limpas.to_csv(base / "limpas.csv", index=False)
+    (base / "figuras").mkdir()
+    (base / "figuras" / "psnr.png").write_bytes(b"antiga")    # figura de versão anterior
     analise.analisar({**CFG, "caminhos": {"resultados": tmp_path}}, "piloto")
     tabelas = {f.stem for f in (base / "tabelas").glob("*.csv")}
     assert tabelas == {"carga", "custo", "qualidade", "recuperacao", "deteccao", "auc", "pares", "cv_tempo"}
     assert {f.stem for f in (base / "tabelas" / "por_textura").glob("*.csv")} == tabelas
-    assert {f.name for f in (base / "figuras").iterdir()} == {"psnr.png", "deteccao_curva.png"}
+    assert {f.name for f in (base / "figuras").iterdir()} == FIGURAS
     assert not any("wilcoxon" in f.name.lower() for f in base.rglob("*"))
     # refazer a análise apaga o que não é mais gerado
     (base / "tabelas" / "velha.csv").write_text("x\n")

@@ -23,6 +23,11 @@ figuras em `results/experimento/figuras/`.
 
 ## Como reproduzir
 
+O roteiro vai do ambiente até as figuras. Os passos 1 e 2 são feitos uma vez; os passos 4 a 6
+geram os resultados.
+
+### 1. Preparar o ambiente
+
 Requer **Python 3.12**.
 
 ```bash
@@ -32,52 +37,93 @@ pip install -r requirements.txt
 python -m pytest -q                # não precisa de imagens
 ```
 
-As imagens não vão para o Git. Coloque as capas em `dataset/capas/png/` e
-`dataset/capas/jpeg/` (ou gere-as a partir da BOSSBase, abaixo). A coleta confere o SHA-256 de
-cada capa contra o `dataset/manifest.csv` antes de começar.
+Todos os testes devem passar antes de seguir.
 
-**Rode o piloto e o experimento no contêiner.** A memória física do processo só é medida no Linux
-(inclusive WSL2 e Docker); fora dele, essas colunas ficam vazias. Os testes rodam em qualquer
-sistema.
+### 2. Preparar as imagens
+
+As imagens não vão para o Git. Baixe a BOSSBase 1.01 (10.000 imagens `.pgm` de 512 × 512 em tons
+de cinza) e coloque os arquivos em `dataset/imagens/`. Depois:
+
+```bash
+python scripts/selecionar_imagens.py   # sorteio das 120 imagens (90 de experimento, 30 de piloto)
+python scripts/preparar_capas.py       # capas PNG e JPEG em dataset/capas/ + manifest.csv
+```
+
+Confira com `git status` que `dataset/selecao.csv` e `dataset/manifest.csv` **não mudaram**: o
+sorteio e as capas são determinísticos e devem sair idênticos aos versionados. A coleta também
+confere o SHA-256 de cada capa contra o manifesto antes de começar.
+
+### 3. Entrar no contêiner
+
+O piloto e o experimento rodam no contêiner. A memória física do processo só é medida no Linux
+(inclusive WSL2 e Docker); fora dele, essas colunas ficam vazias e o painel correspondente da
+figura de memória sai sem dados.
 
 ```bash
 docker compose up -d --build
-docker exec -it tcc_runner bash      # os comandos abaixo rodam dentro do contêiner
+docker exec -it tcc_runner bash      # os comandos dos passos 4 a 6 rodam aqui dentro
 ```
 
+### 4. Piloto
+
+Confere o fluxo completo com as imagens reservadas para o piloto, antes do experimento.
+
 ```bash
-python run.py piloto               # 9 imagens ([piloto] do config), para conferir o fluxo e estimar a duração
-python run.py experimento          # 90 imagens × 2 técnicas × 4 taxas = 720 combinações
-python run.py analise experimento  # refaz só tabelas e figuras a partir dos CSV
+python run.py piloto
 ```
+
+- Por padrão roda 9 imagens (`[piloto] imagens_por_categoria = 3`), 72 combinações. Para usar as
+  30 imagens de piloto (240 combinações), troque para `10` e faça commit antes de rodar.
+- Na máquina usada no desenvolvimento, as 240 combinações levaram cerca de 14 minutos.
+- Confira em `results/piloto/tabelas/`: `recuperacao` com todas as mensagens recuperadas,
+  `cv_tempo` com coeficientes de variação baixos, e `auc` e `deteccao`.
+
+### 5. Experimento
+
+```bash
+python run.py experimento          # 90 imagens × 2 técnicas × 4 taxas = 720 combinações
+```
+
+- Pelo tempo do piloto, leva cerca de 45 minutos; o tempo real depende da máquina.
+- A coleta recusa rodar com alterações sem commit em `src/`, `config.toml` ou `run.py` e grava o
+  commit em cada linha.
+- Se for interrompida, rode o mesmo comando de novo: ela retoma de onde parou, sem repetir as
+  combinações já gravadas.
+- Para recomeçar do zero, apague `results/experimento/` antes.
+
+### 6. Tabelas e figuras
+
+Saem automaticamente ao fim do piloto e do experimento. Para refazê-las a partir dos CSV, sem
+coletar de novo:
+
+```bash
+python run.py analise experimento  # ou: python run.py analise piloto
+```
+
+A análise não exige commit: pode ser refeita com o config alterado.
+
+### Saídas
 
 Cada modo grava em `results/<modo>/`:
 
-- `ambiente.json`, `ordem_execucao.csv`;
-- `limpas.csv` (detectores nas capas sem carga: `spa_carga` nas PNG, `p_max` e
-  `p_valor_janela_integral` nas JPEG, e `falso_positivo` pelo detector de cada formato);
-- `resultados.csv` (uma linha por imagem × técnica × taxa, com `categoria`, `spa_carga` no LSB e
-  `p_max` e `p_valor_janela_integral` na DCT) e `tempos.csv` (um bloco cronometrado por linha);
+- `ambiente.json` (máquina, bibliotecas e commit) e `ordem_execucao.csv`;
+- `limpas.csv`: detectores nas capas sem carga (`spa_carga` nas PNG; `p_max` e
+  `p_valor_janela_integral` nas JPEG) e `falso_positivo` pelo detector de cada formato;
+- `resultados.csv`: uma linha por imagem × técnica × taxa, com `categoria`, carga, qualidade,
+  recuperação, memória, `spa_carga` no LSB e `p_max` e `p_valor_janela_integral` na DCT;
+- `tempos.csv`: um bloco cronometrado por linha;
 - `tabelas/`: `carga`, `custo` (mediana [IIQ] por técnica e razão DCT/LSB por imagem),
-  `qualidade`, `recuperacao`, `deteccao` (detecção em 0,95 com os falsos positivos do mesmo
-  formato), `auc`, `pares` (DCT acima, abaixo ou igual ao LSB por imagem) e `cv_tempo`, em `.csv`
+  `qualidade`, `recuperacao`, `deteccao` (detecção no limiar do detector de cada técnica, com os
+  falsos positivos do mesmo formato), `auc`, `pares` (DCT acima, abaixo ou igual ao LSB por imagem) e `cv_tempo`, em `.csv`
   e `.md`;
 - `tabelas/por_textura/`: as mesmas tabelas por categoria de textura (baixa, média e alta);
-- `figuras/`: `psnr.png` e `deteccao_curva.png` (AUC e taxa de detecção por taxa, em escala
-  logarítmica).
-
-A coleta recusa rodar com alterações sem commit em `src/`, `config.toml` ou `run.py`, grava o
-commit em cada linha e retoma de onde parou se for interrompida. `python run.py analise` não faz
-essa verificação: a análise pode ser refeita com o config alterado, sem coletar de novo.
-
-### Gerar as capas a partir da BOSSBase
-
-Com os 10.000 arquivos `.pgm` da BOSSBase 1.01 em `dataset/imagens/`:
-
-```bash
-python scripts/selecionar_imagens.py   # sorteio; o selecao.csv deve sair idêntico ao versionado
-python scripts/preparar_capas.py       # capas PNG e JPEG + manifest.csv
-```
+- `figuras/`, todas com a ocupação da capacidade no eixo x (escala logarítmica), mediana entre as
+  imagens e faixa do intervalo interquartil:
+  - `custo_tempo.png`: tempo por chamada para esconder e extrair, com a razão DCT/LSB em cada taxa;
+  - `custo_memoria.png`: pico de memória do Python e do processo, para esconder e extrair;
+  - `distorcao.png`: PSNR, MSE e SSIM por taxa, e PSNR por bytes inseridos;
+  - `deteccao.png`: AUC (estego × capas limpas) e taxa de detecção com IC 95%, com a taxa de falsos
+    positivos de cada técnica.
 
 ## Parâmetros
 
@@ -94,7 +140,7 @@ Todos ficam em `config.toml`, com a seção do TCC que justifica cada um. Resumo
 | Detector da DCT | qui-quadrado, janelas de 1% a 100% da sequência elegível, detectado se p_max ≥ 0,95 |
 | Tempo e CPU | `perf_counter` e `process_time`, 35 blocos de 100 chamadas, 5 de aquecimento |
 | Memória | pico do `tracemalloc` (Python) e pico físico do processo em subprocesso novo (`psutil` + SO; só no Linux) |
-| Estatística | descritiva; detectabilidade pela AUC; detecção em 0,95 com falsos positivos |
+| Estatística | descritiva; detectabilidade pela AUC; detecção no limiar de cada detector com falsos positivos |
 
 ### Detectores
 
@@ -107,25 +153,15 @@ A definição fica em `src/deteccao.py` e vale para a coleta, as capas limpas e 
 positivos de cada técnica usam o mesmo detector nas capas limpas do seu formato. A SPA não usa
 janelas; por isso, a AUC da janela integral só é calculada para a DCT.
 
-### Piloto
-
-1. Entre no contêiner: `docker compose up -d --build` e `docker exec -it tcc_runner bash`.
-2. Para medir os falsos positivos com mais capas limpas, use `[piloto] imagens_por_categoria = 10`
-   (as 30 imagens de piloto, 240 combinações) e faça commit antes de rodar. Com o valor padrão (3),
-   são 9 capas limpas.
-3. Rode `python run.py piloto` e confira `results/piloto/tabelas/` (principalmente `auc` e
-   `deteccao`) e `results/piloto/figuras/deteccao_curva.png`.
-4. Para refazer só as tabelas e figuras, sem coletar de novo: `python run.py analise piloto`.
-
 ## Estrutura
 
 ```
 config.toml        parâmetros do experimento
-run.py             ponto de entrada
-src/               técnicas, métricas, detector, coleta e análise
+run.py             ponto de entrada (piloto | experimento | analise MODO)
+src/               técnicas, métricas, detectores, coleta, análise e figuras
 scripts/           sorteio das imagens e preparo das capas (rodam uma vez)
 tests/             ida e volta, alteração mínima, capacidade, payload, detectores, memória, análise,
                    SPA e verificações independentes das técnicas, do JPEG, do PNG e do qui-quadrado
 dataset/           manifesto e sorteio (as imagens ficam fora do Git)
-results/           saídas da coleta e da análise
+results/           saídas da coleta e da análise (só os resultados do experimento vão para o Git)
 ```
