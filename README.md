@@ -93,7 +93,7 @@ python run.py experimento          # 90 imagens × 2 técnicas × 4 taxas = 720 
   combinações já gravadas.
 - Para recomeçar do zero, apague `results/experimento/` antes.
 
-### 6. Tabelas e figuras
+### 6. Tabelas, figuras e verificação
 
 Saem automaticamente ao fim do piloto e do experimento. Para refazê-las a partir dos CSV, sem
 coletar de novo:
@@ -102,11 +102,21 @@ coletar de novo:
 python run.py analise experimento  # ou: python run.py analise piloto
 ```
 
+Depois das tabelas, roda a verificação (`scripts/verificar_resultados.py`), num processo separado
+que não importa `src/`. Ela confere a estrutura da coleta (combinações, capas limpas, blocos de
+tempo, commit), regera o payload e confere o SHA-256 de cada linha, confere valores previstos pela
+teoria (PSNR a partir do MSE, MSE do LSB perto de metade da ocupação, carga estimada pela SPA perto
+da fração inserida) e recalcula cada número das tabelas por outro caminho (AUC pelo Mann-Whitney do
+SciPy, IC de Wilson pela fórmula). O relatório vai para `results/<modo>/verificacao.txt`; se houver
+alguma falha, o comando termina com erro. Também roda sozinha:
+`python scripts/verificar_resultados.py experimento`.
+
 ### Saídas
 
 Cada modo grava em `results/<modo>/`:
 
 - `ambiente.json` (máquina, bibliotecas e commit) e `ordem_execucao.csv`;
+- `verificacao.txt`: o relatório da verificação, uma conferência por linha;
 - `limpas.csv`: detectores nas capas sem carga (`spa_carga` nas PNG; `p_max` e
   `p_valor_janela_integral` nas JPEG) e `falso_positivo` pelo detector de cada formato;
 - `resultados.csv`: uma linha por imagem × técnica × taxa, com `categoria`, carga, qualidade,
@@ -159,7 +169,7 @@ janelas; por isso, a AUC da janela integral só é calculada para a DCT.
 config.toml        parâmetros do experimento
 run.py             ponto de entrada (piloto | experimento | analise MODO)
 src/               técnicas, métricas, detectores, coleta, análise e figuras
-scripts/           sorteio das imagens e preparo das capas (rodam uma vez)
+scripts/           sorteio das imagens, preparo das capas e verificação dos resultados
 tests/             ida e volta, alteração mínima, capacidade, payload, detectores, memória, análise,
                    SPA e verificações independentes das técnicas, do JPEG, do PNG e do qui-quadrado
 dataset/           manifesto e sorteio (as imagens ficam fora do Git)
