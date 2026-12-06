@@ -1,0 +1,9 @@
+Técnica,Taxa,Detector,n estego,n limpas,AUC,NaN excluídos,AUC p janela integral
+LSB (PNG),1%,SPA (carga estimada),90,90,0.7162962962962963,0,
+DCT (JPEG),1%,qui-quadrado (p_max),90,90,0.8611111111111112,0,0.5154938271604939
+LSB (PNG),5%,SPA (carga estimada),90,90,0.9541975308641976,0,
+DCT (JPEG),5%,qui-quadrado (p_max),90,90,0.9724691358024692,0,0.5590740740740741
+LSB (PNG),20%,SPA (carga estimada),90,90,0.9975308641975309,0,
+DCT (JPEG),20%,qui-quadrado (p_max),90,90,0.9959259259259259,0,0.7030864197530865
+LSB (PNG),100%,SPA (carga estimada),90,90,1.0,0,
+DCT (JPEG),100%,qui-quadrado (p_max),90,90,0.9996296296296296,0,1.0

@@ -1,0 +1,25 @@
+Textura,Técnica,Taxa,Detector,n estego,n limpas,AUC,NaN excluídos,AUC p janela integral
+baixa,LSB (PNG),1%,SPA (carga estimada),30,30,0.7766666666666666,0,
+baixa,DCT (JPEG),1%,qui-quadrado (p_max),30,30,0.8644444444444445,0,0.5166666666666667
+baixa,LSB (PNG),5%,SPA (carga estimada),30,30,1.0,0,
+baixa,DCT (JPEG),5%,qui-quadrado (p_max),30,30,0.9833333333333333,0,0.5511111111111111
+baixa,LSB (PNG),20%,SPA (carga estimada),30,30,1.0,0,
+baixa,DCT (JPEG),20%,qui-quadrado (p_max),30,30,1.0,0,0.6866666666666666
+baixa,LSB (PNG),100%,SPA (carga estimada),30,30,1.0,0,
+baixa,DCT (JPEG),100%,qui-quadrado (p_max),30,30,1.0,0,1.0
+media,LSB (PNG),1%,SPA (carga estimada),30,30,0.7233333333333334,0,
+media,DCT (JPEG),1%,qui-quadrado (p_max),30,30,0.8822222222222222,0,0.5038888888888888
+media,LSB (PNG),5%,SPA (carga estimada),30,30,0.9922222222222222,0,
+media,DCT (JPEG),5%,qui-quadrado (p_max),30,30,0.9944444444444445,0,0.5672222222222223
+media,LSB (PNG),20%,SPA (carga estimada),30,30,1.0,0,
+media,DCT (JPEG),20%,qui-quadrado (p_max),30,30,1.0,0,0.7883333333333333
+media,LSB (PNG),100%,SPA (carga estimada),30,30,1.0,0,
+media,DCT (JPEG),100%,qui-quadrado (p_max),30,30,1.0,0,1.0
+alta,LSB (PNG),1%,SPA (carga estimada),30,30,0.6922222222222222,0,
+alta,DCT (JPEG),1%,qui-quadrado (p_max),30,30,0.8911111111111111,0,0.5499999999999999
+alta,LSB (PNG),5%,SPA (carga estimada),30,30,0.8977777777777778,0,
+alta,DCT (JPEG),5%,qui-quadrado (p_max),30,30,0.9866666666666667,0,0.6177777777777778
+alta,LSB (PNG),20%,SPA (carga estimada),30,30,0.9855555555555555,0,
+alta,DCT (JPEG),20%,qui-quadrado (p_max),30,30,1.0,0,0.7994444444444445
+alta,LSB (PNG),100%,SPA (carga estimada),30,30,1.0,0,
+alta,DCT (JPEG),100%,qui-quadrado (p_max),30,30,1.0,0,1.0

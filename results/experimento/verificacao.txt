@@ -1,0 +1,270 @@
+OK     720 combinações (90 imagens × 2 técnicas × 4 taxas)  (encontradas 720)
+OK     nenhuma combinação repetida
+OK     imagens dos resultados = imagens do modo no manifesto
+OK     180 capas limpas (90 PNG + 90 JPEG)  (encontradas 180)
+OK     50400 blocos de tempo (combinações × 2 operações × 35)  (encontrados 50400)
+OK     cada operação com 35 blocos, 5 de aquecimento
+OK     um único commit em todas as linhas  (d54d520e769e53cb0a5bb1e631c7126cd798762b)
+OK     capacidade: 262.144 bits no LSB e a do manifesto na DCT
+OK     bytes = piso(fração × capacidade ÷ 8) em todas as linhas
+OK     ocupação nunca passa de 100%
+OK     fluxo do payload regerado tem o SHA-256 publicado
+OK     payload de cada linha = prefixo do fluxo (SHA-256)
+OK     todas as mensagens recuperadas idênticas  (720/720)
+OK     BER zero em todas as linhas
+OK     PSNR = 10·log10(255²/MSE) em todas as linhas
+OK     SSIM entre 0 e 1
+OK     MSE do LSB perto de metade da ocupação (metade dos bits troca o pixel)  (MSE ÷ (ocupação/2): mediana 1.000, faixa [0.948; 1.041])
+OK     SPA estima a carga inserida no LSB em 1%  (mediana 0.0132 para fração 0.01)
+OK     SPA estima a carga inserida no LSB em 5%  (mediana 0.0576 para fração 0.05)
+OK     SPA estima a carga inserida no LSB em 20%  (mediana 0.2200 para fração 0.2)
+OK     SPA estima a carga inserida no LSB em 100%  (mediana 0.9980 para fração 1.0)
+OK     carga: capacidade LSB (PNG) 1%
+OK     carga: bytes LSB (PNG) 1%
+OK     qualidade: psnr LSB (PNG) 1%
+OK     qualidade: ssim LSB (PNG) 1%
+OK     qualidade: mse LSB (PNG) 1%
+OK     recuperação: LSB (PNG) 1%
+OK     detecção: contagem LSB (PNG) 1%  (tabela 34/90, recalculado 34/90)
+OK     detecção: falsos positivos LSB (PNG) 1%  (tabela 15/90, recalculado 15/90)
+OK     detecção: IC Wilson LSB (PNG) 1%
+OK     detecção: IC Wilson FP LSB (PNG) 1%
+OK     AUC (Mann-Whitney) LSB (PNG) 1%  (tabela 0.716296, recalculado 0.716296)
+OK     carga: capacidade DCT (JPEG) 1%
+OK     carga: bytes DCT (JPEG) 1%
+OK     qualidade: psnr DCT (JPEG) 1%
+OK     qualidade: ssim DCT (JPEG) 1%
+OK     qualidade: mse DCT (JPEG) 1%
+OK     recuperação: DCT (JPEG) 1%
+OK     detecção: contagem DCT (JPEG) 1%  (tabela 13/90, recalculado 13/90)
+OK     detecção: falsos positivos DCT (JPEG) 1%  (tabela 0/90, recalculado 0/90)
+OK     detecção: IC Wilson DCT (JPEG) 1%
+OK     detecção: IC Wilson FP DCT (JPEG) 1%
+OK     AUC (Mann-Whitney) DCT (JPEG) 1%  (tabela 0.861111, recalculado 0.861111)
+OK     AUC p janela integral DCT (JPEG) 1%
+OK     carga: capacidade LSB (PNG) 5%
+OK     carga: bytes LSB (PNG) 5%
+OK     qualidade: psnr LSB (PNG) 5%
+OK     qualidade: ssim LSB (PNG) 5%
+OK     qualidade: mse LSB (PNG) 5%
+OK     recuperação: LSB (PNG) 5%
+OK     detecção: contagem LSB (PNG) 5%  (tabela 88/90, recalculado 88/90)
+OK     detecção: falsos positivos LSB (PNG) 5%  (tabela 15/90, recalculado 15/90)
+OK     detecção: IC Wilson LSB (PNG) 5%
+OK     detecção: IC Wilson FP LSB (PNG) 5%
+OK     AUC (Mann-Whitney) LSB (PNG) 5%  (tabela 0.954198, recalculado 0.954198)
+OK     carga: capacidade DCT (JPEG) 5%
+OK     carga: bytes DCT (JPEG) 5%
+OK     qualidade: psnr DCT (JPEG) 5%
+OK     qualidade: ssim DCT (JPEG) 5%
+OK     qualidade: mse DCT (JPEG) 5%
+OK     recuperação: DCT (JPEG) 5%
+OK     detecção: contagem DCT (JPEG) 5%  (tabela 40/90, recalculado 40/90)
+OK     detecção: falsos positivos DCT (JPEG) 5%  (tabela 0/90, recalculado 0/90)
+OK     detecção: IC Wilson DCT (JPEG) 5%
+OK     detecção: IC Wilson FP DCT (JPEG) 5%
+OK     AUC (Mann-Whitney) DCT (JPEG) 5%  (tabela 0.972469, recalculado 0.972469)
+OK     AUC p janela integral DCT (JPEG) 5%
+OK     carga: capacidade LSB (PNG) 20%
+OK     carga: bytes LSB (PNG) 20%
+OK     qualidade: psnr LSB (PNG) 20%
+OK     qualidade: ssim LSB (PNG) 20%
+OK     qualidade: mse LSB (PNG) 20%
+OK     recuperação: LSB (PNG) 20%
+OK     detecção: contagem LSB (PNG) 20%  (tabela 90/90, recalculado 90/90)
+OK     detecção: falsos positivos LSB (PNG) 20%  (tabela 15/90, recalculado 15/90)
+OK     detecção: IC Wilson LSB (PNG) 20%
+OK     detecção: IC Wilson FP LSB (PNG) 20%
+OK     AUC (Mann-Whitney) LSB (PNG) 20%  (tabela 0.997531, recalculado 0.997531)
+OK     carga: capacidade DCT (JPEG) 20%
+OK     carga: bytes DCT (JPEG) 20%
+OK     qualidade: psnr DCT (JPEG) 20%
+OK     qualidade: ssim DCT (JPEG) 20%
+OK     qualidade: mse DCT (JPEG) 20%
+OK     recuperação: DCT (JPEG) 20%
+OK     detecção: contagem DCT (JPEG) 20%  (tabela 72/90, recalculado 72/90)
+OK     detecção: falsos positivos DCT (JPEG) 20%  (tabela 0/90, recalculado 0/90)
+OK     detecção: IC Wilson DCT (JPEG) 20%
+OK     detecção: IC Wilson FP DCT (JPEG) 20%
+OK     AUC (Mann-Whitney) DCT (JPEG) 20%  (tabela 0.995926, recalculado 0.995926)
+OK     AUC p janela integral DCT (JPEG) 20%
+OK     carga: capacidade LSB (PNG) 100%
+OK     carga: bytes LSB (PNG) 100%
+OK     qualidade: psnr LSB (PNG) 100%
+OK     qualidade: ssim LSB (PNG) 100%
+OK     qualidade: mse LSB (PNG) 100%
+OK     recuperação: LSB (PNG) 100%
+OK     detecção: contagem LSB (PNG) 100%  (tabela 90/90, recalculado 90/90)
+OK     detecção: falsos positivos LSB (PNG) 100%  (tabela 15/90, recalculado 15/90)
+OK     detecção: IC Wilson LSB (PNG) 100%
+OK     detecção: IC Wilson FP LSB (PNG) 100%
+OK     AUC (Mann-Whitney) LSB (PNG) 100%  (tabela 1.000000, recalculado 1.000000)
+OK     carga: capacidade DCT (JPEG) 100%
+OK     carga: bytes DCT (JPEG) 100%
+OK     qualidade: psnr DCT (JPEG) 100%
+OK     qualidade: ssim DCT (JPEG) 100%
+OK     qualidade: mse DCT (JPEG) 100%
+OK     recuperação: DCT (JPEG) 100%
+OK     detecção: contagem DCT (JPEG) 100%  (tabela 88/90, recalculado 88/90)
+OK     detecção: falsos positivos DCT (JPEG) 100%  (tabela 0/90, recalculado 0/90)
+OK     detecção: IC Wilson DCT (JPEG) 100%
+OK     detecção: IC Wilson FP DCT (JPEG) 100%
+OK     AUC (Mann-Whitney) DCT (JPEG) 100%  (tabela 0.999630, recalculado 0.999630)
+OK     AUC p janela integral DCT (JPEG) 100%
+OK     custo: Tempo esconder (ms) LSB 1%
+OK     custo: Tempo esconder (ms) DCT 1%
+OK     custo: razão DCT/LSB Tempo esconder (ms) 1%  (mediana recalculada 53.5627)
+OK     custo: Tempo esconder (ms) LSB 5%
+OK     custo: Tempo esconder (ms) DCT 5%
+OK     custo: razão DCT/LSB Tempo esconder (ms) 5%  (mediana recalculada 47.8966)
+OK     custo: Tempo esconder (ms) LSB 20%
+OK     custo: Tempo esconder (ms) DCT 20%
+OK     custo: razão DCT/LSB Tempo esconder (ms) 20%  (mediana recalculada 34.5482)
+OK     custo: Tempo esconder (ms) LSB 100%
+OK     custo: Tempo esconder (ms) DCT 100%
+OK     custo: razão DCT/LSB Tempo esconder (ms) 100%  (mediana recalculada 14.9069)
+OK     custo: CPU esconder (ms) LSB 1%
+OK     custo: CPU esconder (ms) DCT 1%
+OK     custo: razão DCT/LSB CPU esconder (ms) 1%  (mediana recalculada 53.5369)
+OK     custo: CPU esconder (ms) LSB 5%
+OK     custo: CPU esconder (ms) DCT 5%
+OK     custo: razão DCT/LSB CPU esconder (ms) 5%  (mediana recalculada 47.8621)
+OK     custo: CPU esconder (ms) LSB 20%
+OK     custo: CPU esconder (ms) DCT 20%
+OK     custo: razão DCT/LSB CPU esconder (ms) 20%  (mediana recalculada 34.5261)
+OK     custo: CPU esconder (ms) LSB 100%
+OK     custo: CPU esconder (ms) DCT 100%
+OK     custo: razão DCT/LSB CPU esconder (ms) 100%  (mediana recalculada 14.9023)
+OK     custo: Memória Python esconder (KiB) LSB 1%
+OK     custo: Memória Python esconder (KiB) DCT 1%
+OK     custo: razão DCT/LSB Memória Python esconder (KiB) 1%  (mediana recalculada 3.8286)
+OK     custo: Memória Python esconder (KiB) LSB 5%
+OK     custo: Memória Python esconder (KiB) DCT 5%
+OK     custo: razão DCT/LSB Memória Python esconder (KiB) 5%  (mediana recalculada 3.4393)
+OK     custo: Memória Python esconder (KiB) LSB 20%
+OK     custo: Memória Python esconder (KiB) DCT 20%
+OK     custo: razão DCT/LSB Memória Python esconder (KiB) 20%  (mediana recalculada 2.4993)
+OK     custo: Memória Python esconder (KiB) LSB 100%
+OK     custo: Memória Python esconder (KiB) DCT 100%
+OK     custo: razão DCT/LSB Memória Python esconder (KiB) 100%  (mediana recalculada 1.4081)
+OK     custo: Memória processo esconder (KiB) LSB 1%
+OK     custo: Memória processo esconder (KiB) DCT 1%
+OK     custo: razão DCT/LSB Memória processo esconder (KiB) 1%  (mediana recalculada 3.8889)
+OK     custo: Memória processo esconder (KiB) LSB 5%
+OK     custo: Memória processo esconder (KiB) DCT 5%
+OK     custo: razão DCT/LSB Memória processo esconder (KiB) 5%  (mediana recalculada 3.6742)
+OK     custo: Memória processo esconder (KiB) LSB 20%
+OK     custo: Memória processo esconder (KiB) DCT 20%
+OK     custo: razão DCT/LSB Memória processo esconder (KiB) 20%  (mediana recalculada 2.7076)
+OK     custo: Memória processo esconder (KiB) LSB 100%
+OK     custo: Memória processo esconder (KiB) DCT 100%
+OK     custo: razão DCT/LSB Memória processo esconder (KiB) 100%  (mediana recalculada 1.2965)
+OK     custo: Tempo extrair (ms) LSB 1%
+OK     custo: Tempo extrair (ms) DCT 1%
+OK     custo: razão DCT/LSB Tempo extrair (ms) 1%  (mediana recalculada 154.2300)
+OK     custo: Tempo extrair (ms) LSB 5%
+OK     custo: Tempo extrair (ms) DCT 5%
+OK     custo: razão DCT/LSB Tempo extrair (ms) 5%  (mediana recalculada 107.5868)
+OK     custo: Tempo extrair (ms) LSB 20%
+OK     custo: Tempo extrair (ms) DCT 20%
+OK     custo: razão DCT/LSB Tempo extrair (ms) 20%  (mediana recalculada 52.4624)
+OK     custo: Tempo extrair (ms) LSB 100%
+OK     custo: Tempo extrair (ms) DCT 100%
+OK     custo: razão DCT/LSB Tempo extrair (ms) 100%  (mediana recalculada 15.9876)
+OK     custo: CPU extrair (ms) LSB 1%
+OK     custo: CPU extrair (ms) DCT 1%
+OK     custo: razão DCT/LSB CPU extrair (ms) 1%  (mediana recalculada 154.1335)
+OK     custo: CPU extrair (ms) LSB 5%
+OK     custo: CPU extrair (ms) DCT 5%
+OK     custo: razão DCT/LSB CPU extrair (ms) 5%  (mediana recalculada 107.5473)
+OK     custo: CPU extrair (ms) LSB 20%
+OK     custo: CPU extrair (ms) DCT 20%
+OK     custo: razão DCT/LSB CPU extrair (ms) 20%  (mediana recalculada 52.4124)
+OK     custo: CPU extrair (ms) LSB 100%
+OK     custo: CPU extrair (ms) DCT 100%
+OK     custo: razão DCT/LSB CPU extrair (ms) 100%  (mediana recalculada 15.9809)
+OK     custo: Memória Python extrair (KiB) LSB 1%
+OK     custo: Memória Python extrair (KiB) DCT 1%
+OK     custo: razão DCT/LSB Memória Python extrair (KiB) 1%  (mediana recalculada 73.0492)
+OK     custo: Memória Python extrair (KiB) LSB 5%
+OK     custo: Memória Python extrair (KiB) DCT 5%
+OK     custo: razão DCT/LSB Memória Python extrair (KiB) 5%  (mediana recalculada 30.3763)
+OK     custo: Memória Python extrair (KiB) LSB 20%
+OK     custo: Memória Python extrair (KiB) DCT 20%
+OK     custo: razão DCT/LSB Memória Python extrair (KiB) 20%  (mediana recalculada 9.3307)
+OK     custo: Memória Python extrair (KiB) LSB 100%
+OK     custo: Memória Python extrair (KiB) DCT 100%
+OK     custo: razão DCT/LSB Memória Python extrair (KiB) 100%  (mediana recalculada 1.9939)
+OK     custo: Memória processo extrair (KiB) LSB 1%
+OK     custo: Memória processo extrair (KiB) DCT 1%
+OK     custo: razão DCT/LSB Memória processo extrair (KiB) 1%  (mediana recalculada 15.3889)
+OK     custo: Memória processo extrair (KiB) LSB 5%
+OK     custo: Memória processo extrair (KiB) DCT 5%
+OK     custo: razão DCT/LSB Memória processo extrair (KiB) 5%  (mediana recalculada 14.5000)
+OK     custo: Memória processo extrair (KiB) LSB 20%
+OK     custo: Memória processo extrair (KiB) DCT 20%
+OK     custo: razão DCT/LSB Memória processo extrair (KiB) 20%  (mediana recalculada 9.1613)
+OK     custo: Memória processo extrair (KiB) LSB 100%
+OK     custo: Memória processo extrair (KiB) DCT 100%
+OK     custo: razão DCT/LSB Memória processo extrair (KiB) 100%  (mediana recalculada 3.3053)
+OK     pares: tempo_esconder 1%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: tempo_esconder 5%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: tempo_esconder 20%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: tempo_esconder 100%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: tempo_extrair 1%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: tempo_extrair 5%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: tempo_extrair 20%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: tempo_extrair 100%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: cpu_esconder 1%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: cpu_esconder 5%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: cpu_esconder 20%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: cpu_esconder 100%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: cpu_extrair 1%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: cpu_extrair 5%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: cpu_extrair 20%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: cpu_extrair 100%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_py_esconder 1%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_py_esconder 5%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_py_esconder 20%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_py_esconder 100%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_py_extrair 1%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_py_extrair 5%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_py_extrair 20%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_py_extrair 100%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_proc_esconder 1%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_proc_esconder 5%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_proc_esconder 20%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_proc_esconder 100%  (tabela [90, 83, 7, 0], recalculado [90, 83, 7, 0])
+OK     pares: mem_proc_extrair 1%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_proc_extrair 5%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_proc_extrair 20%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: mem_proc_extrair 100%  (tabela [90, 90, 0, 0], recalculado [90, 90, 0, 0])
+OK     pares: psnr 1%  (tabela [90, 15, 75, 0], recalculado [90, 15, 75, 0])
+OK     pares: psnr 5%  (tabela [90, 15, 75, 0], recalculado [90, 15, 75, 0])
+OK     pares: psnr 20%  (tabela [90, 12, 78, 0], recalculado [90, 12, 78, 0])
+OK     pares: psnr 100%  (tabela [90, 11, 79, 0], recalculado [90, 11, 79, 0])
+OK     pares: ssim 1%  (tabela [90, 0, 90, 0], recalculado [90, 0, 90, 0])
+OK     pares: ssim 5%  (tabela [90, 30, 60, 0], recalculado [90, 30, 60, 0])
+OK     pares: ssim 20%  (tabela [90, 46, 44, 0], recalculado [90, 46, 44, 0])
+OK     pares: ssim 100%  (tabela [90, 37, 53, 0], recalculado [90, 37, 53, 0])
+OK     pares: mse 1%  (tabela [90, 75, 15, 0], recalculado [90, 75, 15, 0])
+OK     pares: mse 5%  (tabela [90, 75, 15, 0], recalculado [90, 75, 15, 0])
+OK     pares: mse 20%  (tabela [90, 78, 12, 0], recalculado [90, 78, 12, 0])
+OK     pares: mse 100%  (tabela [90, 79, 11, 0], recalculado [90, 79, 11, 0])
+OK     CV do tempo LSB (PNG) 1% esconder
+OK     CV do tempo LSB (PNG) 1% extrair
+OK     CV do tempo DCT (JPEG) 1% esconder
+OK     CV do tempo DCT (JPEG) 1% extrair
+OK     CV do tempo LSB (PNG) 5% esconder
+OK     CV do tempo LSB (PNG) 5% extrair
+OK     CV do tempo DCT (JPEG) 5% esconder
+OK     CV do tempo DCT (JPEG) 5% extrair
+OK     CV do tempo LSB (PNG) 20% esconder
+OK     CV do tempo LSB (PNG) 20% extrair
+OK     CV do tempo DCT (JPEG) 20% esconder
+OK     CV do tempo DCT (JPEG) 20% extrair
+OK     CV do tempo LSB (PNG) 100% esconder
+OK     CV do tempo LSB (PNG) 100% extrair
+OK     CV do tempo DCT (JPEG) 100% esconder
+OK     CV do tempo DCT (JPEG) 100% extrair
+269 de 269 conferências OK; 0 falha(s).
