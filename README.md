@@ -70,8 +70,9 @@ Confere o fluxo completo com as imagens reservadas para o piloto, antes do exper
 python run.py piloto
 ```
 
-- Por padrão roda 9 imagens (`[piloto] imagens_por_categoria = 3`), 72 combinações. Para usar as
-  30 imagens de piloto (240 combinações), troque para `10` e faça commit antes de rodar.
+- Roda as 30 imagens de piloto (`[piloto] imagens_por_categoria = 10`, 10 por categoria de
+  textura), 240 combinações. Para um teste mais rápido do fluxo, reduza o valor (por exemplo, `3`
+  dá 9 imagens) e faça commit antes de rodar.
 - Na máquina usada no desenvolvimento, as 240 combinações levaram cerca de 14 minutos.
 - Confira em `results/piloto/tabelas/`: `recuperacao` com todas as mensagens recuperadas,
   `cv_tempo` com coeficientes de variação baixos, e `auc` e `deteccao`.

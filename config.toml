@@ -26,7 +26,7 @@ chamadas_por_repeticao = 100
 memoria_execucoes = 3             # execuções separadas para tracemalloc e para o pico do processo
 
 [piloto]
-imagens_por_categoria = 3         # 3 categorias de textura → 9 imagens
+imagens_por_categoria = 10        # 3 categorias de textura → 30 imagens (todas as de piloto)
 
 [caminhos]
 manifesto = "dataset/manifest.csv"
