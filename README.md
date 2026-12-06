@@ -28,7 +28,7 @@ geram os resultados.
 
 ### 1. Preparar o ambiente
 
-Requer **Python 3.12**.
+Requer **Python 3.12.16**.
 
 ```bash
 python -m venv .venv
