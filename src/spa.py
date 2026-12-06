@@ -1,4 +1,4 @@
-"""Análise de pares de amostras (SPA) de Dumitrescu, Wu e Wang (2003), detector alternativo do LSB.
+"""Análise de pares de amostras (SPA) de Dumitrescu, Wu e Wang (2003), detector do LSB.
 
 Equação (18) do artigo com i = 0 e j = 30, sobre os pares 4-conectados da imagem (vizinhos
 horizontais e verticais). Estima p = bits da mensagem / número de pixels, supondo inserção
