@@ -1,4 +1,4 @@
-# Python 3.12 (o config é lido com tomllib, que só existe a partir da 3.11)
+# Python 3.12.16 (o config é lido com tomllib, que só existe a partir da 3.11)
 numpy==2.2.6
 pandas==2.3.3
 scipy==1.15.3
