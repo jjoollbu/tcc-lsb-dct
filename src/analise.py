@@ -7,14 +7,13 @@ limpas do mesmo formato) e pela taxa de detecção no limiar do config, sempre a
 de falsos positivos, com IC de Wilson. Nenhum p-valor de comparação entre técnicas.
 Grava em results/<modo>/tabelas/ (CSV e .md prontos para o texto), em
 results/<modo>/tabelas/por_textura/ (as mesmas tabelas por categoria de textura) e em
-results/<modo>/figuras/.
+results/<modo>/figuras/ (custo_tempo, custo_memoria, distorcao e deteccao; ver figuras.py).
 """
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt   # noqa: E402
-import numpy as np                # noqa: E402
-import pandas as pd               # noqa: E402
-from scipy import stats           # noqa: E402
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+from figuras import figura_deteccao, figura_distorcao, figura_memoria, figura_tempo
 
 ROTULO = {"lsb": "LSB (PNG)", "dct": "DCT (JPEG)"}
 TECNICAS = ("lsb", "dct")
@@ -304,41 +303,6 @@ def curva_deteccao(res, limpas, cfg) -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
-def figura_curva(curva, pasta):
-    f, (ax_auc, ax_det) = plt.subplots(1, 2, figsize=(10, 4))
-    for k, tec in enumerate(TECNICAS):
-        c = curva[curva.tecnica == tec].sort_values("fracao")
-        x = 100 * c.fracao * 1.06 ** (k - 0.5)       # deslocamento leve para as linhas não se cobrirem
-        ax_auc.plot(x, c.auc, marker="o", label=ROTULO[tec])
-        err = np.array([c.deteccao - c.ic_inf, c.ic_sup - c.deteccao])
-        ax_det.errorbar(x, c.deteccao, yerr=err, marker="o", capsize=4, label=ROTULO[tec])
-    taxas = sorted(100 * curva.fracao.unique())
-    for ax in (ax_auc, ax_det):
-        ax.set_xscale("log")
-        ax.set_xticks(taxas, [f"{t:g}%" for t in taxas]); ax.minorticks_off()
-        ax.set_xlabel("Ocupação da capacidade")
-        ax.legend()
-    ax_auc.axhline(0.5, ls="--", c="gray", lw=1)
-    ax_auc.set_ylim(0, 1.02); ax_auc.set_ylabel("AUC (p_max, estego × capas limpas)")
-    ax_det.set_ylim(0, 105); ax_det.set_ylabel("Imagens detectadas (%)")
-    f.tight_layout(); f.savefig(pasta / "deteccao_curva.png", dpi=200); plt.close(f)
-
-
-def figura_psnr(res, cfg, pasta):
-    taxas = _taxas(cfg)
-    x = np.arange(len(taxas))
-    f, ax = plt.subplots(figsize=(6, 4))
-    for k, tec in enumerate(TECNICAS):
-        q = [res[(res.tecnica == tec) & (res.taxa == t)].psnr.quantile([0.25, 0.5, 0.75]) for t in taxas]
-        med = np.array([v[0.5] for v in q])
-        err = np.array([[v[0.5] - v[0.25] for v in q], [v[0.75] - v[0.5] for v in q]])
-        ax.errorbar(x + (k - 0.5) * 0.1, med, yerr=err, marker="o", capsize=4, label=ROTULO[tec])
-    ax.axhline(40, ls="--", c="gray", lw=1)
-    ax.set_xticks(x, [_rotulo_taxa(cfg, t) for t in taxas])
-    ax.set_xlabel("Ocupação da capacidade"); ax.set_ylabel("PSNR (dB)")
-    ax.legend(); f.tight_layout(); f.savefig(pasta / "psnr.png", dpi=200); plt.close(f)
-
-
 # --- ponto de entrada -------------------------------------------------------
 
 def analisar(cfg, modo):
@@ -352,12 +316,18 @@ def analisar(cfg, modo):
 
     tab, fig = base / "tabelas", base / "figuras"
     tab.mkdir(exist_ok=True); fig.mkdir(exist_ok=True)
+    for antigo in fig.glob("*.png"):
+        antigo.unlink()                    # figuras sempre refeitas a partir dos CSV
     for nome, df in gerar_tabelas(res, tempos, limpas, cfg).items():
         _salvar(df, tab, nome)
     textura = tab / "por_textura"; textura.mkdir(exist_ok=True)
     for nome, df in tabelas_por_textura(res, tempos, limpas, cfg).items():
         _salvar(df, textura, nome)
 
-    figura_psnr(res, cfg, fig)
-    figura_curva(curva_deteccao(res, limpas, cfg), fig)
+    limiar = cfg["detector"]["limiar"]       # mesmo critério da tabela de detecção
+    falsos_positivos = {t: 100 * (limpas[limpas.tecnica == t].p_max >= limiar).mean() for t in TECNICAS}
+    figura_tempo(res, fig)
+    figura_memoria(res, fig)
+    figura_distorcao(res, fig)
+    figura_deteccao(curva_deteccao(res, limpas, cfg), fig, falsos_positivos)
     print(f"tabelas em {tab}\nfiguras em {fig}")
