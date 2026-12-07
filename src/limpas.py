@@ -1,4 +1,4 @@
-"""Detectores nas capas sem payload, para medir falsos positivos (Seção 3.5.3).
+"""Detectores nas capas sem payload, para medir falsos positivos (Seção 3.7.3).
 
 Cada formato usa o detector da sua técnica (deteccao.py): SPA nas capas PNG (LSB) e
 qui-quadrado, com as mesmas janelas da coleta, nas capas JPEG (DCT).

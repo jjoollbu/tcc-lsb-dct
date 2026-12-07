@@ -1,4 +1,4 @@
-"""Tempo, CPU e memória (Seção 3.5.1).
+"""Tempo, CPU e memória (Seção 3.7.1).
 
 - Tempo: perf_counter em blocos de chamadas, com blocos de aquecimento descartados na análise.
 - CPU: process_time no mesmo bloco (tempo de CPU do processo, não percentual).

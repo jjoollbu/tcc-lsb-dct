@@ -1,4 +1,4 @@
-"""DCT (Jsteg na banda média): esconder, extrair e capacidade (Seção 3.3.2).
+"""DCT (Jsteg na banda média): esconder, extrair e capacidade (Seção 3.5.2).
 
 Opera nos coeficientes quantizados do canal Y lidos pela jpeglib, sem recomprimir:
     jpg = jpeglib.read_dct(capa); jpg.Y = esconder_dct(jpg.Y, payload); jpg.write_dct(saida)

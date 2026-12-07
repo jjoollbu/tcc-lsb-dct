@@ -1,26 +1,26 @@
 # Parâmetros do experimento. Cada valor é justificado na seção indicada do TCC.
 # Mudar qualquer valor aqui muda o experimento: depois da coleta, não mexer.
 
-semente = 2026                    # Seção 3.4: semente mestra de todos os sorteios
+semente = 2026                    # Seção 3.3: semente mestra de todos os sorteios
 
-# Seção 3.4.2: fração da capacidade de cada técnica, calculada imagem por imagem.
+# Seção 3.6.2: fração da capacidade de cada técnica, calculada imagem por imagem.
 # Bytes inseridos = piso(fração × capacidade_em_bits / 8). A menor taxa não fica abaixo
 # da menor janela do qui-quadrado (1 / passos_janela).
 [taxas]
-t01 = 0.01    # amostra inicial de Westfeld e Pfitzmann (1999); igual à menor janela do qui-quadrado
+t01 = 0.01    # amostra inicial de Westfeld e Pfitzmann (2000); igual à menor janela do qui-quadrado
 t05 = 0.05    # testada pela SPA (Dumitrescu; Wu; Wang, 2003); exemplo da RS (Fridrich; Goljan; Du, 2001)
 t20 = 0.20    # maior carga testada pela SPA; exemplo da RS
 t100 = 1.00   # capacidade inteira; controle positivo do detector
 
 [dct]
-qualidade_jpeg = 95               # Seção 3.3.2: QF das capas JPEG
+qualidade_jpeg = 95               # Seção 3.5.2: QF das capas JPEG
 
-[detector]                        # Seção 3.5.3: LSB pela SPA; DCT pelo qui-quadrado
+[detector]                        # Seção 3.7.3: LSB pela SPA; DCT pelo qui-quadrado
 limiar = 0.95                     # qui-quadrado (DCT): detectado se p_max >= limiar
 passos_janela = 100               # qui-quadrado (DCT): janelas acumuladas de 1% a 100% da sequência elegível
 limiar_spa = 0.018                # SPA (LSB): detectado se a carga estimada > limiar (Dumitrescu; Wu; Wang, 2003)
 
-[custo]                           # Seção 3.5.1
+[custo]                           # Seção 3.7.1
 repeticoes = 35                   # blocos cronometrados por operação
 aquecimento = 5                   # primeiros blocos descartados na análise
 chamadas_por_repeticao = 100

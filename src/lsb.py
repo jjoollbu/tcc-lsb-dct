@@ -1,4 +1,4 @@
-"""LSB: esconder, extrair e capacidade (Seção 3.3.1).
+"""LSB: esconder, extrair e capacidade (Seção 3.5.1).
 
 Recebe e devolve o array de pixels em tons de cinza (uint8), sem tocar o disco, para o
 cronômetro medir só o algoritmo. A estego é gravada em PNG pelo coleta.py.
@@ -28,5 +28,6 @@ def extrair_lsb(estego: np.ndarray, n_bytes: int) -> bytes:
 
 
 def sequencia_lsb(imagem: np.ndarray) -> np.ndarray:
-    """Valores na ordem em que o LSB escreve, para o detector."""
+    """Valores na ordem em que o LSB escreve. Os detectores atuais não usam: o LSB é avaliado
+    pela SPA sobre a imagem inteira (src/spa.py)."""
     return imagem.ravel()

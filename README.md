@@ -13,13 +13,32 @@ A carga é uma **fração da capacidade de cada técnica**, calculada imagem por
 e 100%. As técnicas são comparadas em custo (tempo, CPU e memória), qualidade (PSNR, SSIM e MSE),
 recuperação (SHA-256 e taxa de erro de bits) e detectabilidade. Cada técnica é avaliada pelo
 detector clássico do seu domínio: o LSB pela análise de pares de amostras (SPA) de Dumitrescu, Wu
-e Wang (2003) e a DCT pelo ataque qui-quadrado de Westfeld e Pfitzmann (1999); ver
+e Wang (2003) e a DCT pelo ataque qui-quadrado de Westfeld e Pfitzmann (2000); ver
 [Detectores](#detectores).
 
 ## Resultados
 
-_Preenchido depois da coleta._ As tabelas completas ficam em `results/experimento/tabelas/` e as
-figuras em `results/experimento/figuras/`.
+Experimento com 90 imagens × 2 técnicas × 4 taxas = 720 combinações, coletado em 6 de dezembro de
+2026 no contêiner, com o código do commit `d54d520` (os commits seguintes mudam só comentários,
+documentação e o `.dockerignore`). As 720 mensagens foram recuperadas sem erro, e a verificação
+independente registrou 269 de 269 conferências corretas (`results/experimento/verificacao.txt`).
+
+| Medida (mediana entre as 90 imagens) | 1% | 5% | 20% | 100% |
+|---|---|---|---|---|
+| Tempo de ocultação (ms): LSB / DCT | 0,009 / 0,468 | 0,010 / 0,473 | 0,014 / 0,485 | 0,037 / 0,566 |
+| Razão DCT/LSB do tempo de ocultação, por imagem | 53,6 | 47,9 | 34,5 | 14,9 |
+| PSNR (dB): LSB / DCT | 71,16 / 68,53 | 64,15 / 61,49 | 58,13 / 55,29 | 51,14 / 48,00 |
+| AUC: SPA no LSB / qui-quadrado na DCT | 0,716 / 0,861 | 0,954 / 0,972 | 0,998 / 0,996 | 1,000 / 1,000 |
+
+Nas capas limpas, a SPA acusou 15 das 90 PNG (16,7%) e o qui-quadrado, nenhuma das 90 JPEG.
+
+Pelo critério definido antes da coleta, a hipótese foi **sustentada** no custo (DCT mais lenta em
+90 de 90 imagens, em todas as taxas e nas duas operações) e na distorção (PSNR menor na DCT nas
+quatro taxas e em 75 a 79 dos 90 pares) e **parcialmente sustentada** na detectabilidade (AUC do
+LSB maior só em 20%, empate em 100% e DCT mais separável em 1% e 5%).
+
+As tabelas completas ficam em `results/experimento/tabelas/` e as figuras em
+`results/experimento/figuras/`.
 
 ## Como reproduzir
 
@@ -157,7 +176,7 @@ Todos ficam em `config.toml`, com a seção do TCC que justifica cada um. Resumo
 | Técnica | Detector | Score | Detectada se |
 |---|---|---|---|
 | LSB (PNG) | SPA (Dumitrescu; Wu; Wang, 2003) | `spa_carga`, carga estimada | `spa_carga > limiar_spa` (0,018) |
-| DCT (JPEG) | qui-quadrado (Westfeld; Pfitzmann, 1999) | `p_max`, maior p entre as janelas | `p_max ≥ limiar` (0,95) |
+| DCT (JPEG) | qui-quadrado (Westfeld; Pfitzmann, 2000) | `p_max`, maior p entre as janelas | `p_max ≥ limiar` (0,95) |
 
 A definição fica em `src/deteccao.py` e vale para a coleta, as capas limpas e a análise. Os falsos
 positivos de cada técnica usam o mesmo detector nas capas limpas do seu formato. A SPA não usa

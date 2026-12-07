@@ -1,4 +1,4 @@
-"""Sorteia as imagens do estudo a partir da BOSSBase 1.01 (Seção 3.4.3). Roda uma vez só.
+"""Sorteia as imagens do estudo a partir da BOSSBase 1.01 (Seção 3.2). Roda uma vez só.
 
 Calcula textura (gradiente de Sobel) e capacidade DCT das 10.000 imagens, separa os quintis de
 textura 1, 3 e 5 (categorias baixa, média e alta) e sorteia 30 imagens de experimento e

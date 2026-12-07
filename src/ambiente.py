@@ -1,4 +1,4 @@
-"""Registro da máquina em que os tempos foram medidos (Seção 3.2.3).
+"""Registro da máquina em que os tempos foram medidos (Seção 3.4).
 
 Grava results/<modo>/ambiente.json: CPU, memória, SO, Python, versões das bibliotecas,
 governor e turbo (quando o SO expõe), virtualização e commit.

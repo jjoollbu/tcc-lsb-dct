@@ -1,4 +1,4 @@
-"""Tabelas e figuras do TCC, geradas só a partir dos CSV da coleta (Seção 3.6).
+"""Tabelas e figuras do TCC, geradas só a partir dos CSV da coleta (Seção 3.8).
 
 Estatística só descritiva: mediana e intervalo interquartil para custo e qualidade, contagem
 de pares por imagem (DCT acima, abaixo ou igual ao LSB), razão DCT/LSB por imagem e

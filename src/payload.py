@@ -1,4 +1,4 @@
-"""Artefato simulado e inerte (Seção 3.4.2).
+"""Artefato simulado e inerte (Seção 3.3).
 
 Um único fluxo de bytes pseudoaleatórios é gerado com a semente do config. Cada execução usa os
 primeiros n bytes desse fluxo, então o conteúdo é o mesmo nas duas técnicas e só muda o tamanho.

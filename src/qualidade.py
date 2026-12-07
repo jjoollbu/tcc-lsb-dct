@@ -1,4 +1,4 @@
-"""Métricas de qualidade: MSE, PSNR e SSIM (Seção 3.5.2).
+"""Métricas de qualidade: MSE, PSNR e SSIM (Seção 3.7.2).
 
 SSIM nos parâmetros de Wang et al. (2004): janela gaussiana com sigma 1,5 e covariância
 populacional. Recebe os pixels já decodificados (uint8, tons de cinza):

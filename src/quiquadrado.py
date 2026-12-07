@@ -1,8 +1,8 @@
-"""Detector qui-quadrado de Westfeld e Pfitzmann (Seção 3.5.3).
+"""Detector qui-quadrado de Westfeld e Pfitzmann (2000), usado na DCT (Seção 3.7.3).
 
-A amostra é a sequência elegível de cada técnica, na ordem de inserção (sequencia_lsb e
-sequencia_dct). As janelas são frações dessa sequência: como a carga também é uma fração da
-mesma sequência, as duas técnicas são avaliadas nas mesmas condições relativas.
+A amostra é a sequência de coeficientes elegíveis da DCT, na ordem de inserção (sequencia_dct).
+As janelas são frações acumuladas dessa sequência, de 1% a 100%. O LSB é avaliado pela SPA
+(src/spa.py); ver src/deteccao.py.
 Neste teste, p alto indica esteganografia.
 """
 import numpy as np
