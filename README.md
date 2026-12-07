@@ -283,3 +283,15 @@ tests/             ida e volta, alteração mínima, capacidade, payload, detect
 dataset/           manifesto e sorteio (as imagens ficam fora do Git)
 results/           saídas da coleta e da análise (só os resultados do experimento vão para o Git)
 ```
+
+## Teste preliminar
+
+Os resultados do teste preliminar com 30 imagens de piloto (10 por categoria de textura), avaliando o teste de qui-quadrado tanto no LSB quanto na DCT e o diagnóstico comparativo com a SPA, estão versionados no ramo e na tag `teste-preliminar` (a partir do commit `52e0815`, com configuração registrada no commit `4bbf8e0`).
+
+Para reproduzir:
+
+```bash
+git switch teste-preliminar
+docker compose up -d
+docker exec -it tcc_runner python run.py piloto
+```
