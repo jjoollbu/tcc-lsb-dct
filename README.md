@@ -186,6 +186,19 @@ python run.py piloto
 - Confira em `results/piloto/tabelas/`: `recuperacao` com todas as mensagens recuperadas,
   `cv_tempo` com coeficientes de variação baixos, e `auc` e `deteccao`.
 
+Teste preliminar:
+
+Os resultados do teste preliminar com 30 imagens de piloto (10 por categoria de textura), avaliando o teste de qui-quadrado tanto no LSB quanto na DCT e o diagnóstico comparativo com a SPA, estão versionados no ramo e na tag `teste-preliminar`.
+
+Para reproduzir:
+
+```bash
+git switch teste-preliminar
+mv results/piloto results/piloto_versionado   # senão a coleta retoma a partir dos resultados versionados
+docker compose up -d
+docker exec -it tcc_runner python run.py piloto
+```
+
 ### 5. Experimento
 
 ```bash
@@ -282,19 +295,6 @@ tests/             ida e volta, alteração mínima, capacidade, payload, detect
                    SPA e verificações independentes das técnicas, do JPEG, do PNG e do qui-quadrado
 dataset/           manifesto e sorteio (as imagens ficam fora do Git)
 results/           saídas da coleta e da análise (só os resultados do experimento vão para o Git)
-```
-
-## Teste preliminar
-
-Os resultados do teste preliminar com 30 imagens de piloto (10 por categoria de textura), avaliando o teste de qui-quadrado tanto no LSB quanto na DCT e o diagnóstico comparativo com a SPA, estão versionados no ramo e na tag `teste-preliminar` (a partir do commit `52e0815`, com configuração registrada no commit `4bbf8e0`).
-
-Para reproduzir:
-
-```bash
-git switch teste-preliminar
-mv results/piloto results/piloto_versionado   # senão a coleta retoma a partir dos resultados versionados
-docker compose up -d
-docker exec -it tcc_runner python run.py piloto
 ```
 
 As imagens precisam estar em `dataset/imagens/`, como no experimento. Com as sementes fixas, detecção,
