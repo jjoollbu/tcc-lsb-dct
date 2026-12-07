@@ -292,6 +292,10 @@ Para reproduzir:
 
 ```bash
 git switch teste-preliminar
+mv results/piloto results/piloto_versionado   # senão a coleta retoma a partir dos resultados versionados
 docker compose up -d
 docker exec -it tcc_runner python run.py piloto
 ```
+
+As imagens precisam estar em `dataset/imagens/`, como no experimento. Com as sementes fixas, detecção,
+qualidade e recuperação saem iguais às versionadas; só os tempos mudam.
