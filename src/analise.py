@@ -4,7 +4,9 @@ Estatística só descritiva: mediana e intervalo interquartil para custo e quali
 de pares por imagem (DCT acima, abaixo ou igual ao LSB), razão DCT/LSB por imagem e
 coeficiente de variação do tempo. A detectabilidade é comparada pela AUC (estego contra capas
 limpas do mesmo formato) e pela taxa de detecção no limiar do config, sempre ao lado da taxa
-de falsos positivos, com IC de Wilson. Nenhum p-valor de comparação entre técnicas.
+de falsos positivos, com IC de Wilson, e pela matriz de confusão no limiar (VP, FN, FP, VN,
+sensibilidade, especificidade, taxa de falsos positivos, acurácia e precisão). Nenhum p-valor de
+comparação entre técnicas.
 Cada técnica tem o seu detector (deteccao.py): o LSB é avaliado pela SPA (spa_carga) e a DCT
 pelo qui-quadrado (p_max); os falsos positivos usam o mesmo detector nas capas limpas.
 Grava em results/<modo>/tabelas/ (CSV e .md prontos para o texto), em
@@ -206,6 +208,27 @@ def tabela_deteccao(res, limpas, cfg):
     return _por_grupo(res, cfg, det)
 
 
+def _confusao(g, neg, det):
+    """Matriz de confusão no limiar do detector. Positivos: as estego g; negativos: as capas
+    limpas neg do mesmo formato, as mesmas em todas as taxas. Acurácia e precisão dependem da
+    proporção entre positivos e negativos (aqui, 1 para 1); sensibilidade e especificidade não."""
+    vp = int(det["acusa"](g[det["score"]]).sum()); fn = len(g) - vp
+    fp = int(det["acusa"](neg[det["score"]]).sum()); vn = len(neg) - fp
+    n = vp + fn + fp + vn
+    return {"Detector": det["rotulo"], "VP": vp, "FN": fn, "FP": fp, "VN": vn,
+            "Sensibilidade": _pct(vp, vp + fn), "Especificidade": _pct(vn, vn + fp),
+            "Taxa de falsos positivos": _pct(fp, fp + vn), "Acurácia": _pct(vp + vn, n),
+            "Precisão": _pct(vp, vp + fp)}
+
+
+def tabela_confusao(res, limpas, cfg):
+    """Matriz de confusão e métricas de classificação por técnica e taxa, no limiar."""
+    def conf(g):
+        tec = g.tecnica.iloc[0]
+        return _confusao(g, limpas[limpas.tecnica == tec], detector(cfg, tec))
+    return _por_grupo(res, cfg, conf)
+
+
 def tabela_auc(res, limpas, cfg):
     """AUC por técnica e taxa. Positivos: estego da técnica e taxa. Negativos: capas limpas do
     formato da técnica (PNG para LSB, JPEG para DCT), as mesmas em todas as taxas."""
@@ -274,6 +297,7 @@ def gerar_tabelas(res, tempos, limpas, cfg) -> dict:
         "qualidade": tabela_qualidade(res, cfg),
         "recuperacao": tabela_recuperacao(res, cfg),
         "deteccao": tabela_deteccao(res, limpas, cfg),
+        "confusao": tabela_confusao(res, limpas, cfg),
         "auc": tabela_auc(res, limpas, cfg),
         "pares": tabela_pares(res, cfg),
         "cv_tempo": tabela_cv_tempo(tempos, cfg),

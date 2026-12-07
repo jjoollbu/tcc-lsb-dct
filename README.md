@@ -93,6 +93,24 @@ Wang (2003) com o mesmo limiar; o qui-quadrado não acusou nenhuma das 90 JPEG (
 falsos positivos da SPA cresceram com a textura: 1, 5 e 9 das 30 capas de baixa, média e alta
 textura (`tabelas/auc.md`, `tabelas/deteccao.md` e `tabelas/por_textura/deteccao.md`).
 
+No limiar de cada detector, a matriz de confusão usa como positivos as 90 imagens estego da taxa
+e como negativos as mesmas 90 capas limpas do formato em todas as taxas (`tabelas/confusao.md`):
+
+| Par técnica + detector | Taxa | VP | FN | FP | VN | Sensibilidade | Especificidade | Acurácia | Precisão |
+|---|---|---|---|---|---|---|---|---|---|
+| SPA no LSB | 1% | 34 | 56 | 15 | 75 | 37,8% | 83,3% | 60,6% | 69,4% |
+| | 5% | 88 | 2 | 15 | 75 | 97,8% | 83,3% | 90,6% | 85,4% |
+| | 20% | 90 | 0 | 15 | 75 | 100,0% | 83,3% | 91,7% | 85,7% |
+| | 100% | 90 | 0 | 15 | 75 | 100,0% | 83,3% | 91,7% | 85,7% |
+| Qui-quadrado na DCT | 1% | 13 | 77 | 0 | 90 | 14,4% | 100,0% | 57,2% | 100,0% |
+| | 5% | 40 | 50 | 0 | 90 | 44,4% | 100,0% | 72,2% | 100,0% |
+| | 20% | 72 | 18 | 0 | 90 | 80,0% | 100,0% | 90,0% | 100,0% |
+| | 100% | 88 | 2 | 0 | 90 | 97,8% | 100,0% | 98,9% | 100,0% |
+
+A taxa de falsos positivos é 1 − especificidade (16,7% na SPA e 0,0% no qui-quadrado). Acurácia e
+precisão dependem da proporção de uma imagem estego para uma capa limpa usada aqui; sensibilidade e
+especificidade, não.
+
 A comparação é entre pares técnica + detector, e o qui-quadrado lê os coeficientes na ordem da
 inserção (análise informada). Calculado sobre a sequência inteira, sem usar essa ordem, ele teve
 AUC de 0,515 em 1%.
@@ -105,7 +123,7 @@ Pelo critério definido antes da coleta (Seção 3.8 do TCC), a hipótese foi:
 |---|---|
 | A DCT tem maior tempo de processamento que o LSB | **Sustentada**: DCT mais lenta em 90 de 90 imagens, nas quatro taxas e nas duas operações |
 | A DCT produz maior distorção perceptual que o LSB | **Sustentada**: PSNR menor na DCT nas quatro taxas, na mediana e em 75 a 79 dos 90 pares |
-| O LSB é mais detectável que a DCT, cada um pelo seu detector | **Parcialmente sustentada**: AUC do LSB maior só em 20%, empate em 100% e DCT mais separável em 1% e 5% |
+| O par LSB + SPA é mais detectável que o par DCT + qui-quadrado | **Parcialmente sustentada**: AUC do LSB maior só em 20%, empate em 100% e DCT mais separável em 1% e 5% |
 
 As tabelas completas ficam em `results/experimento/tabelas/` e as figuras em
 `results/experimento/figuras/`.
@@ -213,7 +231,8 @@ Cada modo grava em `results/<modo>/`:
 - `tempos.csv`: um bloco cronometrado por linha;
 - `tabelas/`: `carga`, `custo` (mediana [IIQ] por técnica e razão DCT/LSB por imagem),
   `qualidade`, `recuperacao`, `deteccao` (detecção no limiar do detector de cada técnica, com os
-  falsos positivos do mesmo formato), `auc`, `pares` (DCT acima, abaixo ou igual ao LSB por imagem) e `cv_tempo`, em `.csv`
+  falsos positivos do mesmo formato), `confusao` (VP, FN, FP, VN, sensibilidade,
+  especificidade, taxa de falsos positivos, acurácia e precisão no limiar), `auc`, `pares` (DCT acima, abaixo ou igual ao LSB por imagem) e `cv_tempo`, em `.csv`
   e `.md`;
 - `tabelas/por_textura/`: as mesmas tabelas por categoria de textura (baixa, média e alta);
 - `figuras/`, todas com a ocupação da capacidade no eixo x (escala logarítmica), mediana entre as

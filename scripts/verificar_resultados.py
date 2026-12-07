@@ -15,8 +15,8 @@ Conferências:
 - recuperação: todas as mensagens idênticas, BER zero;
 - qualidade: PSNR = 10·log10(255²/MSE); SSIM entre 0 e 1; MSE do LSB perto de metade da ocupação;
 - SPA: carga estimada nas estego LSB perto da fração inserida;
-- tabelas: cada número de carga, custo, qualidade, recuperacao, deteccao, auc, pares e cv_tempo
-  recalculado a partir dos CSV brutos (AUC pelo Mann-Whitney do SciPy; IC de Wilson pela fórmula).
+- tabelas: cada número de carga, custo, qualidade, recuperacao, deteccao, confusao, auc, pares e
+  cv_tempo recalculado a partir dos CSV brutos (AUC pelo Mann-Whitney do SciPy; IC de Wilson pela fórmula).
 """
 import hashlib
 import math
@@ -197,6 +197,7 @@ def main(modo):
     qual = pd.read_csv(tab / "qualidade.csv", dtype=str)
     rec = pd.read_csv(tab / "recuperacao.csv", dtype=str)
     detc = pd.read_csv(tab / "deteccao.csv", dtype=str)
+    conf = pd.read_csv(tab / "confusao.csv", dtype=str)
     auct = pd.read_csv(tab / "auc.csv")
     for t in taxas:
         for tec in TECNICAS:
@@ -228,6 +229,18 @@ def main(modo):
                    f"tabela {ld['Falsos positivos']}, recalculado {kf}/{nf}")
             confere(ld["IC 95% (Wilson)"], [100 * v for v in wilson(k_, n_)], f"detecção: IC Wilson {r} {rot_taxa[t]}")
             confere(ld["IC 95% FP (Wilson)"], [100 * v for v in wilson(kf, nf)], f"detecção: IC Wilson FP {r} {rot_taxa[t]}")
+
+            # matriz de confusão: positivos = estego da taxa; negativos = as capas limpas do formato
+            lm = linha(conf, **{"Técnica": r, "Taxa": rot_taxa[t]})
+            vp, fn, fp, vn = k_, n_ - k_, kf, nf - kf
+            lido_m = [int(lm[c]) for c in ("VP", "FN", "FP", "VN")]
+            checar(lido_m == [vp, fn, fp, vn], f"confusão: VP, FN, FP, VN {r} {rot_taxa[t]}",
+                   f"tabela {lido_m}, recalculado {[vp, fn, fp, vn]}")
+            for col_m, valor in (("Sensibilidade", vp / (vp + fn)), ("Especificidade", vn / (vn + fp)),
+                                 ("Taxa de falsos positivos", fp / (fp + vn)),
+                                 ("Acurácia", (vp + vn) / (vp + fn + fp + vn)),
+                                 ("Precisão", vp / (vp + fp))):
+                confere(lm[col_m], [100 * valor], f"confusão: {col_m.lower()} {r} {rot_taxa[t]}")
 
             la = auct[(auct["Técnica"] == r) & (auct["Taxa"] == rot_taxa[t])].iloc[0]
             a = auc_mw(x[col].dropna(), neg[col].dropna())

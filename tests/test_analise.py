@@ -6,7 +6,7 @@ import pytest
 import analise
 import figuras
 from analise import (auc, curva_deteccao, gerar_tabelas, razao, resumo_razao,
-                     tabela_auc, tabela_cv_tempo, tabela_deteccao, tabela_pares,
+                     tabela_auc, tabela_confusao, tabela_cv_tempo, tabela_deteccao, tabela_pares,
                      tabelas_por_textura)
 
 CFG = {"taxas": {"t01": 0.01, "t05": 0.05, "t20": 0.20, "t100": 1.00},
@@ -94,6 +94,23 @@ def test_deteccao_traz_falsos_positivos_do_mesmo_formato():
     assert (lsb["Falsos positivos"] == f"{n}/{n}").all()
     assert (dct["Falsos positivos"] == f"0/{n}").all()
     assert {"Taxa de detecção", "Taxa de falsos positivos", "IC 95% FP (Wilson)"} <= set(t.columns)
+
+
+def test_confusao_conta_e_metricas():
+    res, _, limpas = _sinteticos(n_por_categoria=4)          # 12 estego por taxa e 12 limpas
+    res.loc[res.tecnica == "lsb", "spa_carga"] = 0.0
+    lsb_r = res.index[res.tecnica == "lsb"]
+    res.loc[lsb_r[res.loc[lsb_r, "taxa"].eq("t05")][:9], "spa_carga"] = 0.5   # 9 de 12 detectadas
+    limpas.loc[limpas.tecnica == "lsb", "spa_carga"] = 0.0
+    limpas.loc[limpas.index[limpas.tecnica == "lsb"][:3], "spa_carga"] = 0.5  # 3 de 12 limpas acusadas
+    t = tabela_confusao(res, limpas, CFG)
+    lin = t[(t["Técnica"] == analise.ROTULO["lsb"]) & (t["Taxa"] == "5%")].iloc[0]
+    assert [lin[c] for c in ("VP", "FN", "FP", "VN")] == [9, 3, 3, 9]
+    assert lin["Sensibilidade"] == "75,0%" and lin["Especificidade"] == "75,0%"
+    assert lin["Taxa de falsos positivos"] == "25,0%"
+    assert lin["Acurácia"] == "75,0%" and lin["Precisão"] == "75,0%"
+    # os negativos são os mesmos em todas as taxas
+    assert (t[t["Técnica"] == analise.ROTULO["lsb"]]["FP"] == 3).all()
 
 
 def test_curva_com_quatro_pontos_por_tecnica(tmp_path):
@@ -187,7 +204,8 @@ def test_analise_completa_sem_wilcoxon(tmp_path):
     (base / "figuras" / "psnr.png").write_bytes(b"antiga")    # figura de versão anterior
     analise.analisar({**CFG, "caminhos": {"resultados": tmp_path}}, "piloto")
     tabelas = {f.stem for f in (base / "tabelas").glob("*.csv")}
-    assert tabelas == {"carga", "custo", "qualidade", "recuperacao", "deteccao", "auc", "pares", "cv_tempo"}
+    assert tabelas == {"carga", "custo", "qualidade", "recuperacao", "deteccao", "confusao", "auc", "pares",
+                       "cv_tempo"}
     assert {f.stem for f in (base / "tabelas" / "por_textura").glob("*.csv")} == tabelas
     assert {f.name for f in (base / "figuras").iterdir()} == FIGURAS
     assert not any("wilcoxon" in f.name.lower() for f in base.rglob("*"))

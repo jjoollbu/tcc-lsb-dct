@@ -29,6 +29,12 @@ OK     detecção: contagem LSB (PNG) 1%  (tabela 34/90, recalculado 34/90)
 OK     detecção: falsos positivos LSB (PNG) 1%  (tabela 15/90, recalculado 15/90)
 OK     detecção: IC Wilson LSB (PNG) 1%
 OK     detecção: IC Wilson FP LSB (PNG) 1%
+OK     confusão: VP, FN, FP, VN LSB (PNG) 1%  (tabela [34, 56, 15, 75], recalculado [34, 56, 15, 75])
+OK     confusão: sensibilidade LSB (PNG) 1%
+OK     confusão: especificidade LSB (PNG) 1%
+OK     confusão: taxa de falsos positivos LSB (PNG) 1%
+OK     confusão: acurácia LSB (PNG) 1%
+OK     confusão: precisão LSB (PNG) 1%
 OK     AUC (Mann-Whitney) LSB (PNG) 1%  (tabela 0.716296, recalculado 0.716296)
 OK     carga: capacidade DCT (JPEG) 1%
 OK     carga: bytes DCT (JPEG) 1%
@@ -40,6 +46,12 @@ OK     detecção: contagem DCT (JPEG) 1%  (tabela 13/90, recalculado 13/90)
 OK     detecção: falsos positivos DCT (JPEG) 1%  (tabela 0/90, recalculado 0/90)
 OK     detecção: IC Wilson DCT (JPEG) 1%
 OK     detecção: IC Wilson FP DCT (JPEG) 1%
+OK     confusão: VP, FN, FP, VN DCT (JPEG) 1%  (tabela [13, 77, 0, 90], recalculado [13, 77, 0, 90])
+OK     confusão: sensibilidade DCT (JPEG) 1%
+OK     confusão: especificidade DCT (JPEG) 1%
+OK     confusão: taxa de falsos positivos DCT (JPEG) 1%
+OK     confusão: acurácia DCT (JPEG) 1%
+OK     confusão: precisão DCT (JPEG) 1%
 OK     AUC (Mann-Whitney) DCT (JPEG) 1%  (tabela 0.861111, recalculado 0.861111)
 OK     AUC p janela integral DCT (JPEG) 1%
 OK     carga: capacidade LSB (PNG) 5%
@@ -52,6 +64,12 @@ OK     detecção: contagem LSB (PNG) 5%  (tabela 88/90, recalculado 88/90)
 OK     detecção: falsos positivos LSB (PNG) 5%  (tabela 15/90, recalculado 15/90)
 OK     detecção: IC Wilson LSB (PNG) 5%
 OK     detecção: IC Wilson FP LSB (PNG) 5%
+OK     confusão: VP, FN, FP, VN LSB (PNG) 5%  (tabela [88, 2, 15, 75], recalculado [88, 2, 15, 75])
+OK     confusão: sensibilidade LSB (PNG) 5%
+OK     confusão: especificidade LSB (PNG) 5%
+OK     confusão: taxa de falsos positivos LSB (PNG) 5%
+OK     confusão: acurácia LSB (PNG) 5%
+OK     confusão: precisão LSB (PNG) 5%
 OK     AUC (Mann-Whitney) LSB (PNG) 5%  (tabela 0.954198, recalculado 0.954198)
 OK     carga: capacidade DCT (JPEG) 5%
 OK     carga: bytes DCT (JPEG) 5%
@@ -63,6 +81,12 @@ OK     detecção: contagem DCT (JPEG) 5%  (tabela 40/90, recalculado 40/90)
 OK     detecção: falsos positivos DCT (JPEG) 5%  (tabela 0/90, recalculado 0/90)
 OK     detecção: IC Wilson DCT (JPEG) 5%
 OK     detecção: IC Wilson FP DCT (JPEG) 5%
+OK     confusão: VP, FN, FP, VN DCT (JPEG) 5%  (tabela [40, 50, 0, 90], recalculado [40, 50, 0, 90])
+OK     confusão: sensibilidade DCT (JPEG) 5%
+OK     confusão: especificidade DCT (JPEG) 5%
+OK     confusão: taxa de falsos positivos DCT (JPEG) 5%
+OK     confusão: acurácia DCT (JPEG) 5%
+OK     confusão: precisão DCT (JPEG) 5%
 OK     AUC (Mann-Whitney) DCT (JPEG) 5%  (tabela 0.972469, recalculado 0.972469)
 OK     AUC p janela integral DCT (JPEG) 5%
 OK     carga: capacidade LSB (PNG) 20%
@@ -75,6 +99,12 @@ OK     detecção: contagem LSB (PNG) 20%  (tabela 90/90, recalculado 90/90)
 OK     detecção: falsos positivos LSB (PNG) 20%  (tabela 15/90, recalculado 15/90)
 OK     detecção: IC Wilson LSB (PNG) 20%
 OK     detecção: IC Wilson FP LSB (PNG) 20%
+OK     confusão: VP, FN, FP, VN LSB (PNG) 20%  (tabela [90, 0, 15, 75], recalculado [90, 0, 15, 75])
+OK     confusão: sensibilidade LSB (PNG) 20%
+OK     confusão: especificidade LSB (PNG) 20%
+OK     confusão: taxa de falsos positivos LSB (PNG) 20%
+OK     confusão: acurácia LSB (PNG) 20%
+OK     confusão: precisão LSB (PNG) 20%
 OK     AUC (Mann-Whitney) LSB (PNG) 20%  (tabela 0.997531, recalculado 0.997531)
 OK     carga: capacidade DCT (JPEG) 20%
 OK     carga: bytes DCT (JPEG) 20%
@@ -86,6 +116,12 @@ OK     detecção: contagem DCT (JPEG) 20%  (tabela 72/90, recalculado 72/90)
 OK     detecção: falsos positivos DCT (JPEG) 20%  (tabela 0/90, recalculado 0/90)
 OK     detecção: IC Wilson DCT (JPEG) 20%
 OK     detecção: IC Wilson FP DCT (JPEG) 20%
+OK     confusão: VP, FN, FP, VN DCT (JPEG) 20%  (tabela [72, 18, 0, 90], recalculado [72, 18, 0, 90])
+OK     confusão: sensibilidade DCT (JPEG) 20%
+OK     confusão: especificidade DCT (JPEG) 20%
+OK     confusão: taxa de falsos positivos DCT (JPEG) 20%
+OK     confusão: acurácia DCT (JPEG) 20%
+OK     confusão: precisão DCT (JPEG) 20%
 OK     AUC (Mann-Whitney) DCT (JPEG) 20%  (tabela 0.995926, recalculado 0.995926)
 OK     AUC p janela integral DCT (JPEG) 20%
 OK     carga: capacidade LSB (PNG) 100%
@@ -98,6 +134,12 @@ OK     detecção: contagem LSB (PNG) 100%  (tabela 90/90, recalculado 90/90)
 OK     detecção: falsos positivos LSB (PNG) 100%  (tabela 15/90, recalculado 15/90)
 OK     detecção: IC Wilson LSB (PNG) 100%
 OK     detecção: IC Wilson FP LSB (PNG) 100%
+OK     confusão: VP, FN, FP, VN LSB (PNG) 100%  (tabela [90, 0, 15, 75], recalculado [90, 0, 15, 75])
+OK     confusão: sensibilidade LSB (PNG) 100%
+OK     confusão: especificidade LSB (PNG) 100%
+OK     confusão: taxa de falsos positivos LSB (PNG) 100%
+OK     confusão: acurácia LSB (PNG) 100%
+OK     confusão: precisão LSB (PNG) 100%
 OK     AUC (Mann-Whitney) LSB (PNG) 100%  (tabela 1.000000, recalculado 1.000000)
 OK     carga: capacidade DCT (JPEG) 100%
 OK     carga: bytes DCT (JPEG) 100%
@@ -109,6 +151,12 @@ OK     detecção: contagem DCT (JPEG) 100%  (tabela 88/90, recalculado 88/90)
 OK     detecção: falsos positivos DCT (JPEG) 100%  (tabela 0/90, recalculado 0/90)
 OK     detecção: IC Wilson DCT (JPEG) 100%
 OK     detecção: IC Wilson FP DCT (JPEG) 100%
+OK     confusão: VP, FN, FP, VN DCT (JPEG) 100%  (tabela [88, 2, 0, 90], recalculado [88, 2, 0, 90])
+OK     confusão: sensibilidade DCT (JPEG) 100%
+OK     confusão: especificidade DCT (JPEG) 100%
+OK     confusão: taxa de falsos positivos DCT (JPEG) 100%
+OK     confusão: acurácia DCT (JPEG) 100%
+OK     confusão: precisão DCT (JPEG) 100%
 OK     AUC (Mann-Whitney) DCT (JPEG) 100%  (tabela 0.999630, recalculado 0.999630)
 OK     AUC p janela integral DCT (JPEG) 100%
 OK     custo: Tempo esconder (ms) LSB 1%
@@ -267,4 +315,4 @@ OK     CV do tempo LSB (PNG) 100% esconder
 OK     CV do tempo LSB (PNG) 100% extrair
 OK     CV do tempo DCT (JPEG) 100% esconder
 OK     CV do tempo DCT (JPEG) 100% extrair
-269 de 269 conferências OK; 0 falha(s).
+317 de 317 conferências OK; 0 falha(s).
