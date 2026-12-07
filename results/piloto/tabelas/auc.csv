@@ -1,0 +1,9 @@
+Técnica,Taxa,Detector,n estego,n limpas,AUC,NaN excluídos,AUC p janela integral,NaN excluídos (p janela integral)
+LSB (PNG),1%,qui-quadrado (p_max),30,30,0.8288888888888889,0,0.5083333333333333,0
+DCT (JPEG),1%,qui-quadrado (p_max),30,30,0.8355555555555556,0,0.51,0
+LSB (PNG),5%,qui-quadrado (p_max),30,30,0.9022222222222223,0,0.5183333333333333,0
+DCT (JPEG),5%,qui-quadrado (p_max),30,30,0.9633333333333334,0,0.5422222222222223,0
+LSB (PNG),20%,qui-quadrado (p_max),30,30,0.9522222222222222,0,0.5733333333333334,0
+DCT (JPEG),20%,qui-quadrado (p_max),30,30,0.9922222222222222,0,0.6877777777777777,0
+LSB (PNG),100%,qui-quadrado (p_max),30,30,0.9866666666666667,0,1.0,0
+DCT (JPEG),100%,qui-quadrado (p_max),30,30,0.9988888888888889,0,1.0,0

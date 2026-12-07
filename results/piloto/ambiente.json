@@ -1,0 +1,33 @@
+{
+  "gerado_em": "2026-12-07T14:35:57.392262+00:00",
+  "sistema": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "cpu": {
+    "modelo": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "nucleos_fisicos": 6,
+    "nucleos_logicos": 12,
+    "freq_mhz": {
+      "current": 2496.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "ram_total_gb": 7.62,
+  "energia": {
+    "governor": null,
+    "intel_no_turbo": null
+  },
+  "virtualizacao": "desconhecido (contêiner Docker)",
+  "bibliotecas": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "scikit-image": "0.25.2",
+    "jpeglib": "1.0.2",
+    "pillow": "12.3.0",
+    "psutil": "7.2.2",
+    "matplotlib": "3.10.7"
+  },
+  "commit": "4bbf8e0629abf0fbe477ffa33e5913d9886d2eae",
+  "pid": 13
+}
