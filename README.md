@@ -20,22 +20,92 @@ e Wang (2003) e a DCT pelo ataque qui-quadrado de Westfeld e Pfitzmann (2000); v
 
 Experimento com 90 imagens × 2 técnicas × 4 taxas = 720 combinações, coletado em 6 de dezembro de
 2026 no contêiner, com o código do commit `d54d520` (os commits seguintes mudam só comentários,
-documentação e o `.dockerignore`). As 720 mensagens foram recuperadas sem erro, e a verificação
-independente registrou 269 de 269 conferências corretas (`results/experimento/verificacao.txt`).
+documentação e o `.dockerignore`). As 720 mensagens foram recuperadas sem erro (hash SHA-256
+idêntico e taxa de erro de bit zero), e a verificação independente registrou 269 de 269
+conferências corretas (`results/experimento/verificacao.txt`).
 
-| Medida (mediana entre as 90 imagens) | 1% | 5% | 20% | 100% |
+Em todas as tabelas abaixo, os valores são a mediana entre as 90 imagens; as razões DCT/LSB são
+calculadas em cada imagem e depois resumidas pela mediana. Na mesma ocupação, a DCT recebe menos
+bytes que o LSB: 45, 229, 916 e 4.586 bytes em mediana, contra 327, 1.638, 6.553 e 32.768 no LSB
+(`tabelas/carga.md`).
+
+### Custo computacional
+
+![Tempo por chamada do LSB e da DCT](results/experimento/figuras/custo_tempo.png)
+
+| Tempo por chamada (ms) | 1% | 5% | 20% | 100% |
 |---|---|---|---|---|
-| Tempo de ocultação (ms): LSB / DCT | 0,009 / 0,468 | 0,010 / 0,473 | 0,014 / 0,485 | 0,037 / 0,566 |
-| Razão DCT/LSB do tempo de ocultação, por imagem | 53,6 | 47,9 | 34,5 | 14,9 |
+| Ocultação: LSB / DCT | 0,009 / 0,468 | 0,010 / 0,473 | 0,014 / 0,485 | 0,037 / 0,566 |
+| Razão DCT/LSB na ocultação | 53,6 | 47,9 | 34,5 | 14,9 |
+| Extração: LSB / DCT | 0,002 / 0,256 | 0,002 / 0,264 | 0,005 / 0,265 | 0,018 / 0,298 |
+| Razão DCT/LSB na extração | 154,2 | 107,6 | 52,5 | 16,0 |
+
+A DCT foi mais lenta em 90 de 90 imagens, em todas as taxas e nas duas operações. A razão cai com
+a taxa porque o custo da DCT é quase fixo (ela percorre a banda dos 4.096 blocos a cada chamada),
+enquanto o do LSB cresce com os bytes inseridos. O tempo de CPU teve as mesmas medianas. O
+coeficiente de variação mediano do tempo ficou entre 0,045 e 0,065 na DCT e entre 0,076 e 0,174 no
+LSB, cujas operações duram poucos microssegundos (`tabelas/cv_tempo.md`).
+
+![Pico de memória do Python e do processo](results/experimento/figuras/custo_memoria.png)
+
+| Pico de memória (KiB) | LSB, de 1% a 100% | DCT, de 1% a 100% |
+|---|---|---|
+| Python (tracemalloc), ocultação | 264 a 769 | 1.011 a 1.082 |
+| Python (tracemalloc), extração | 8 a 320 | 599 a 638 |
+| Processo (pico físico), ocultação | 324 a 1.120 | 1.252 a 1.426 |
+| Processo (pico físico), extração | 72 a 380 | 1.148 a 1.282 |
+
+A DCT teve pico maior em todos os pares, exceto no pico físico da ocultação em 100%, em que o LSB
+ficou acima em 7 das 90 imagens. Nenhum terceiro quartil passou de 1.529 KiB (`tabelas/custo.md`).
+
+### Qualidade perceptual
+
+![Distorção por taxa de ocupação e PSNR por bytes inseridos](results/experimento/figuras/distorcao.png)
+
+| Métrica | 1% | 5% | 20% | 100% |
+|---|---|---|---|---|
 | PSNR (dB): LSB / DCT | 71,16 / 68,53 | 64,15 / 61,49 | 58,13 / 55,29 | 51,14 / 48,00 |
-| AUC: SPA no LSB / qui-quadrado na DCT | 0,716 / 0,861 | 0,954 / 0,972 | 0,998 / 0,996 | 1,000 / 1,000 |
+| MSE: LSB / DCT | 0,0050 / 0,0091 | 0,0250 / 0,0462 | 0,1000 / 0,1922 | 0,5001 / 1,0298 |
+| SSIM: LSB / DCT | 0,99999 / 0,99997 | 0,99974 / 0,99973 | 0,99882 / 0,99900 | 0,99538 / 0,99498 |
+| Pares com PSNR menor na DCT | 75/90 | 75/90 | 78/90 | 79/90 |
 
-Nas capas limpas, a SPA acusou 15 das 90 PNG (16,7%) e o qui-quadrado, nenhuma das 90 JPEG.
+Na mesma ocupação, o LSB distorceu menos que a DCT em PSNR e MSE, e a diferença aumenta por byte
+inserido. O MSE do LSB ficou igual à metade da fração ocupada, como prevê a teoria. Os pares em que
+a DCT teve PSNR maior estão todos nas imagens de baixa textura, em que ela recebe menos bytes. O
+SSIM ficou próximo de 1 nas duas técnicas, sem direção única nos pares (`tabelas/qualidade.md`,
+`tabelas/pares.md` e `tabelas/por_textura/`).
 
-Pelo critério definido antes da coleta, a hipótese foi **sustentada** no custo (DCT mais lenta em
-90 de 90 imagens, em todas as taxas e nas duas operações) e na distorção (PSNR menor na DCT nas
-quatro taxas e em 75 a 79 dos 90 pares) e **parcialmente sustentada** na detectabilidade (AUC do
-LSB maior só em 20%, empate em 100% e DCT mais separável em 1% e 5%).
+### Detectabilidade
+
+![AUC e detecção no limiar de cada detector](results/experimento/figuras/deteccao.png)
+
+| Par técnica + detector | 1% | 5% | 20% | 100% |
+|---|---|---|---|---|
+| AUC: SPA no LSB | 0,716 | 0,954 | 0,998 | 1,000 |
+| AUC: qui-quadrado na DCT | 0,861 | 0,972 | 0,996 | 1,000 |
+| Detectadas no limiar: SPA no LSB | 34/90 | 88/90 | 90/90 | 90/90 |
+| Detectadas no limiar: qui-quadrado na DCT | 13/90 | 40/90 | 72/90 | 88/90 |
+
+A AUC, que não depende de limiar, é a medida principal. A DCT foi mais separável em 1% e 5%, o
+LSB em 20%, e as duas chegaram a 1,000 em 100%. Nas capas limpas, a SPA acusou 15 das 90 PNG
+(16,7%, IC 95% de Wilson [10,4; 25,7]), compatível com os 13,79% relatados por Dumitrescu, Wu e
+Wang (2003) com o mesmo limiar; o qui-quadrado não acusou nenhuma das 90 JPEG ([0,0; 4,1]). Os
+falsos positivos da SPA cresceram com a textura: 1, 5 e 9 das 30 capas de baixa, média e alta
+textura (`tabelas/auc.md`, `tabelas/deteccao.md` e `tabelas/por_textura/deteccao.md`).
+
+A comparação é entre pares técnica + detector, e o qui-quadrado lê os coeficientes na ordem da
+inserção (análise informada). Calculado sobre a sequência inteira, sem usar essa ordem, ele teve
+AUC de 0,515 em 1%.
+
+### Hipótese
+
+Pelo critério definido antes da coleta (Seção 3.8 do TCC), a hipótese foi:
+
+| Parte | Avaliação |
+|---|---|
+| A DCT tem maior tempo de processamento que o LSB | **Sustentada**: DCT mais lenta em 90 de 90 imagens, nas quatro taxas e nas duas operações |
+| A DCT produz maior distorção perceptual que o LSB | **Sustentada**: PSNR menor na DCT nas quatro taxas, na mediana e em 75 a 79 dos 90 pares |
+| O LSB é mais detectável que a DCT, cada um pelo seu detector | **Parcialmente sustentada**: AUC do LSB maior só em 20%, empate em 100% e DCT mais separável em 1% e 5% |
 
 As tabelas completas ficam em `results/experimento/tabelas/` e as figuras em
 `results/experimento/figuras/`.
