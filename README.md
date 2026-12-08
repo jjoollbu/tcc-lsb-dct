@@ -21,7 +21,7 @@ e Wang (2003) e a DCT pelo ataque qui-quadrado de Westfeld e Pfitzmann (2000); v
 Experimento com 90 imagens × 2 técnicas × 4 taxas = 720 combinações, coletado em 6 de dezembro de
 2026 no contêiner, com o código do commit `d54d520` (os commits seguintes mudam só comentários,
 documentação e o `.dockerignore`). As 720 mensagens foram recuperadas sem erro (hash SHA-256
-idêntico e taxa de erro de bit zero), e a verificação independente registrou 269 de 269
+idêntico e taxa de erro de bit zero), e a verificação independente registrou 317 de 317
 conferências corretas (`results/experimento/verificacao.txt`).
 
 Em todas as tabelas abaixo, os valores são a mediana entre as 90 imagens; as razões DCT/LSB são
